@@ -1,0 +1,105 @@
+source,fake,split,baseline,candidate
+fake/de/OuteTTS/alter_afrikaner_13_f000312.wav,True,train,0.30580469965934753,0.91285115
+fake/de/Kani-TTS-370M/tom_sawyer_07_f000092.wav,True,train,0.12142661213874817,0.92606074
+fake/de/facebook_mms-tts-deu/menschenhasser_09_f000149.wav,True,train,0.9999996423721313,0.9966724
+fake/de/NVidia Magpie-TTS Multilingual/alter_afrikaner_14_f000243.wav,True,train,0.9997835755348206,0.96838164
+fake/de/Kartoffelbox/erzaehlungen_23_poe_f000025.wav,True,train,1.0,0.9633902
+"fake/de/Resemble.ai (April 12th, 2025)/weihnachtsabend_07_f000124.wav",True,train,0.37005433440208435,0.9725417
+fake/de/Chatterbox Multilingual/toten_seelen_01_f000041.wav,True,train,0.9999830722808838,0.9523529
+fake/de/FishTTS/tom_sawyer_11_f000005.wav,True,train,0.9998654127120972,0.9337858
+fake/de/facebook_mms-tts-deu/tom_sawyer_16_f000017.wav,True,train,0.9999475479125977,0.8640551
+fake/de/Cartesia.ai (Sonic-3)/grune_gesicht_01_f000041.wav,True,train,0.23246479034423828,0.9901168
+fake/de/Kani-TTS-370M/zweiplaneten_30_lasswitz_f000155.wav,True,train,0.9990891218185425,0.96075296
+fake/de/CaroTTS/untermbirnbaum_14_f000030.wav,True,train,0.9996641874313354,0.99076825
+fake/de/facebook_mms-tts-deu/grune_gesicht_13_f000226.wav,True,train,0.9999997615814209,0.99533725
+fake/de/Kartoffelbox/erzaehlungen_28_poe_f000442.wav,True,train,1.0,0.977723
+fake/de/CaroTTS/erzaehlungen_13_poe_f000303.wav,True,train,0.9977158308029175,0.8631733
+fake/de/Llasa-1B-Multilingual/toten_seelen_21_f000231.wav,True,train,0.24196946620941162,0.9794072
+fake/de/griffin_lim/alter_afrikaner_13_f000024.wav,True,train,1.0,0.88963944
+"fake/de/Resemble.ai (April 12th, 2025)/menschenhasser_04_f000058.wav",True,train,1.0,0.99994457
+fake/de/RVC/alter_afrikaner_20_f000214.wav,True,train,1.0,0.99724686
+fake/de/Cartesia.ai (Sonic-3)/ferien_vom_ich_011_f000275.wav,True,train,0.999997615814209,0.95068675
+original/de/tschun_02_f000118.wav,False,train,0.9996108412742615,0.0063400897
+original/de/Die_Kanzlerin_direkt_44_12_f000033.wav,False,train,0.9999994039535522,0.020124199
+original/de/kleinzaches_08_f000160.wav,False,train,0.948019802570343,0.031289615
+original/de/ferien_vom_ich_012_f000174.wav,False,train,0.9999982118606567,0.080437355
+original/de/zweiplaneten_01_lasswitz_f000183.wav,False,train,0.9999983310699463,0.010712227
+original/de/das_letzte_marchen_007_f000336.wav,False,train,0.999996542930603,0.029291995
+original/de/kleine_lord_11_f000051.wav,False,train,0.9990390539169312,0.058565877
+original/de/weihnachtsabend_03_f000075.wav,False,train,0.9999979734420776,0.0060238987
+original/de/zweiplaneten_03_lasswitz_f000101.wav,False,train,1.0,0.048619833
+original/de/tschun_18_f000010.wav,False,train,0.9999911785125732,0.0772953
+original/de/toten_seelen_04_f000175.wav,False,train,0.9999730587005615,0.04137997
+original/de/zweiplaneten_48_lasswitz_f000090.wav,False,train,0.9996607303619385,0.14143439
+original/de/toten_seelen_29_f000218.wav,False,train,0.999748170375824,0.037149396
+original/de/zweiplaneten_17_lasswitz_f000078.wav,False,train,0.8798776268959045,0.041623373
+original/de/alter_afrikaner_05_f000235.wav,False,train,1.0,0.06594242
+original/de/frankenstein_26_f000076.wav,False,train,1.0,0.06602768
+original/de/mein_weg_als_deutscher_und_jude_002_f000100.wav,False,train,0.9999998807907104,0.05224427
+original/de/alter_afrikaner_11_f000186.wav,False,train,0.9998667240142822,0.0035715932
+original/de/menschenhasser_08_f000179.wav,False,train,0.9996547698974609,0.054010265
+original/de/das_letzte_marchen_009_f000087.wav,False,train,0.9999998807907104,0.014819691
+fake/en/Supertonic/jane_eyre_13_f000041.wav,True,train,0.038073666393756866,0.99988556
+fake/en/Openaudio-S1-Mini/midnight_passenger_14_f000131.wav,True,train,0.5786808133125305,0.924855
+fake/en/Qwen2.5-Omni/poisoned_pen_06_f000113.wav,True,train,0.5017853379249573,0.97189677
+fake/en/Edge-TTS/wives_and_daughters_07_f000042.wav,True,train,1.0,0.9907883
+fake/en/facebook_mms-tts-eng/jane_eyre_33_f000105.wav,True,train,0.9991496801376343,0.966733
+fake/en/Cartesia.ai (Sonic-3)/the_sea_fairies_18_f000024.wav,True,train,0.9875370860099792,0.98584646
+fake/en/DeepGram/poisoned_pen_04_f000335.wav,True,train,0.9999178647994995,0.9701433
+fake/en/VoxCPM-1.5/wives_and_daughters_06_f000088.wav,True,train,0.005690186750143766,0.8919853
+fake/en/parler_tts_large_v1/pink_fairy_book_25_f000010.wav,True,train,0.9996720552444458,0.98277193
+fake/en/facebook_mms-tts-eng/northandsouth_11_f000122.wav,True,train,0.9972901344299316,0.9353892
+fake/en/Kitten-TTS-Nano-0.2/skyisland_15_baum_64kb_f000054.wav,True,train,0.9632971286773682,0.9984586
+"fake/en/Resemble.ai (April 12th, 2025)/wives_and_daughters_44_f000182.wav",True,train,1.0,0.9630285
+fake/en/Index-TTS-2.0/northandsouth_16_f000078.wav,True,train,0.05380869656801224,0.8487379
+fake/en/suno_bark-small/emerald_city_of_oz_20_f000104.wav,True,train,1.0,0.96009374
+fake/en/ZipVoice/wives_and_daughters_58_f000095.wav,True,train,0.9999990463256836,0.9797982
+fake/en/OpenVoiceV2/midnight_passenger_14_f000258.wav,True,train,0.05400993674993515,0.97270036
+fake/en/optispeech/jane_eyre_17_f000028.wav,True,train,0.8375805020332336,0.9920372
+fake/en/VoxCPM-1.5/wives_and_daughters_07_f000079.wav,True,train,0.002673386363312602,0.87384117
+fake/en/ZipVoice/northandsouth_46_f000217.wav,True,train,0.952401876449585,0.91026783
+fake/en/facebook_mms-tts-eng/jane_eyre_33_f000065.wav,True,train,0.9995359182357788,0.99758565
+original/en/wives_and_daughters_04_f000099.wav,False,train,0.25175198912620544,0.118576095
+original/en/jane_eyre_37_f000085.wav,False,train,0.07321283221244812,0.015720973
+original/en/the_sea_fairies_12_f000132.wav,False,train,0.024128412827849388,0.06859535
+original/en/piratesofersatz_03_leinster_64kb_f000077.wav,False,train,0.06551169604063034,0.014809035
+original/en/northandsouth_42_f000095.wav,False,train,0.9980921149253845,0.06353744
+original/en/wives_and_daughters_44_f000101.wav,False,train,0.836894154548645,0.0032595932
+original/en/the_sea_fairies_10_f000070.wav,False,train,0.9999850988388062,0.0033666014
+original/en/jane_eyre_20_f000223.wav,False,train,0.010467534884810448,0.023055753
+original/en/pink_fairy_book_30_f000018.wav,False,train,0.3664139211177826,0.02027584
+original/en/jane_eyre_21_f000446.wav,False,train,0.5683692097663879,0.014610678
+original/en/emerald_city_of_oz_25_f000010.wav,False,train,0.9994891881942749,0.02211459
+original/en/northandsouth_12_f000007.wav,False,train,0.029515622183680534,0.0056173513
+original/en/wives_and_daughters_22_f000135.wav,False,train,0.12006460875272751,0.075731546
+original/en/wives_and_daughters_11_f000192.wav,False,train,0.01109315361827612,0.027131623
+original/en/piratesofersatz_01_leinster_64kb_f000004.wav,False,train,0.9804835915565491,0.03155717
+original/en/wives_and_daughters_46_f000088.wav,False,train,0.33747902512550354,0.00525462
+original/en/northandsouth_04_f000157.wav,False,train,0.8308196067810059,0.010813709
+original/en/northandsouth_40_f000110.wav,False,train,0.22049471735954285,0.034414977
+original/en/emerald_city_of_oz_23_f000030.wav,False,train,0.006490249186754227,0.008794513
+original/en/piratesofersatz_03_leinster_64kb_f000055.wav,False,train,0.9999983310699463,0.022232626
+fake/de/Cartesia.ai (Sonic-3)/zweiplaneten_12_lasswitz_f000032.wav,True,test,0.9991601705551147,0.94021285
+fake/de/Kartoffelbox/tschun_21_f000133.wav,True,test,0.9120982885360718,0.13035914
+fake/de/Chatterbox Multilingual/weihnachtsabend_08_f000067.wav,True,test,0.14906096458435059,0.009809794
+fake/de/facebook_mms-tts-deu/erzaehlungen_22_poe_f000422.wav,True,test,0.9964179992675781,0.2327159
+fake/de/Chatterbox Multilingual/erzaehlungen_10_poe_f000424.wav,True,test,0.9996140599250793,0.83206475
+fake/de/Llasa-1B-Multilingual/erzaehlungen_10_poe_f000417.wav,True,test,0.4861239790916443,0.013053916
+original/de/erzaehlungen_10_poe_f000039.wav,False,test,0.023980112746357918,0.215155
+original/de/Kanzlerin_32_13_f000014.wav,False,test,0.9992208480834961,0.18287511
+original/de/tschun_05_f000077.wav,False,test,0.9999880790710449,0.06308517
+original/de/toten_seelen_20_f000168.wav,False,test,0.9983581900596619,0.07791004
+original/de/kammmacher_4_f000074.wav,False,test,0.999984622001648,0.4250964
+original/de/das_letzte_marchen_003_f000072.wav,False,test,0.9999995231628418,0.9414307
+fake/en/Edge-TTS/midnight_passenger_11_f000121.wav,True,test,0.999998927116394,0.95039195
+fake/en/MegaTTS3/wives_and_daughters_39_f000136.wav,True,test,0.09823229163885117,0.9232691
+fake/en/WhisperSpeech/northandsouth_08_f000062.wav,True,test,0.9750646352767944,0.9927533
+fake/en/MeloTTS/northandsouth_25_f000114.wav,True,test,0.987605094909668,0.14335664
+fake/en/Kani-TTS-370M/pink_fairy_book_31_f000102.wav,True,test,0.2312644124031067,0.092191644
+fake/en/orpheus-tts-0.1-finetune/ozma_of_oz_07_f000059.wav,True,test,0.0708109438419342,0.100910194
+original/en/dorothy_and_wizard_oz_16_f000025.wav,False,test,0.0026643797755241394,0.012832124
+original/en/northandsouth_39_f000184.wav,False,test,0.34291872382164,0.02944068
+original/en/jane_eyre_17_f000349.wav,False,test,0.48489993810653687,0.027557181
+original/en/northandsouth_24_f000026.wav,False,test,0.6157861948013306,0.06507635
+original/en/midnight_passenger_13_f000049.wav,False,test,0.9819341897964478,0.021399722
+original/en/midnight_passenger_10_f000211.wav,False,test,0.9702031016349792,0.035686515

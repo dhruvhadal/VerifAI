@@ -1,0 +1,16 @@
+{
+  "task": "speech",
+  "tag": "speech_full_asv2019_fpr_v2",
+  "archive_sha256": "208a7e4e3913f8c75ae1afd19bf32a5b29ae68435e9e30e23e5e98b6a155e4ec",
+  "encoder": "facebook/wav2vec2-base",
+  "preprocess": "16 kHz mono, centered up to 64000 samples, skip <16000 or std<1e-4, standardize then right-pad zeros to 64000, Wav2Vec2 no attention mask, pool valid steps mean + std, autocast FP16",
+  "epoch": 3,
+  "seed": 42,
+  "dimension": 1536,
+  "positive_class": "spoof/manipulated",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "torchvision": "0.29.1+cu130",
+  "python": "3.13.18",
+  "sklearn": "1.6.1"
+}

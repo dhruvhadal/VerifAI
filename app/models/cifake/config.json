@@ -1,0 +1,14 @@
+{
+  "task": "cifake",
+  "mode": "full",
+  "archive": "CIFAKE.zip",
+  "sha256": "3d83fd354ce18b0de3f97deaf3fbc8a8a20d1c885ff656df1a49bb57a0b62f60",
+  "weights": "EfficientNet_B0_Weights.IMAGENET1K_V1",
+  "torch": "2.14.1+cu130",
+  "torchvision": "0.29.1+cu130",
+  "epoch": 10,
+  "transform": "RGB float32 /255, torch bilinear 224x224 align_corners=False, ImageNet normalization, CUDA FP16 autocast",
+  "head": "Linear(1280,1), sigmoid",
+  "positive_class": "synthetic",
+  "seed": 42
+}

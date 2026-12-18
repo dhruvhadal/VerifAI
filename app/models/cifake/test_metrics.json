@@ -1,0 +1,37 @@
+{
+  "eligible": 19962,
+  "scored": 19962,
+  "coverage": 1.0,
+  "roc_auc": 0.9802573228267417,
+  "average_precision": 0.9806057131705518,
+  "baseline": {
+    "threshold": 0.5,
+    "tn": 9305,
+    "fp": 695,
+    "fn": 726,
+    "tp": 9236,
+    "false_positive_rate": 0.0695,
+    "miss_rate": 0.07287693234290303,
+    "recall": 0.927123067657097,
+    "precision": 0.9300171181149934,
+    "accuracy": 0.9288147480212403,
+    "f1": 0.9285678379329413,
+    "balanced_accuracy": 0.9288115338285485,
+    "no_detections": false
+  },
+  "locked": {
+    "threshold": 0.6259003281593324,
+    "tn": 9526,
+    "fp": 474,
+    "fn": 1026,
+    "tp": 8936,
+    "false_positive_rate": 0.0474,
+    "miss_rate": 0.1029913671953423,
+    "recall": 0.8970086328046577,
+    "precision": 0.9496280552603613,
+    "accuracy": 0.9248572287345957,
+    "f1": 0.9225686557918645,
+    "balanced_accuracy": 0.9248043164023289,
+    "no_detections": false
+  }
+}

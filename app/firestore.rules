@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/analyses/{id} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function result(r) {
+        return r is map && r.keys().hasOnly(['model', 'status', 'score', 'threshold'])
+          && r.model in ['portraits', 'cifake', 'speech', 'video', 'texture']
+          && r.status in ['Below cutoff', 'Flagged', 'Inconclusive']
+          && ((r.score == null && r.threshold == null && r.status == 'Inconclusive')
+            || (r.score is number && r.score >= 0 && r.score <= 1
+              && r.threshold is number && r.threshold >= 0 && r.threshold <= 1));
+      }
+      function summary(d) {
+        return d.keys().hasOnly(['kind', 'results', 'createdAt'])
+          && d.kind in ['image', 'audio', 'video']
+          && d.createdAt is timestamp
+          && d.createdAt > request.time - duration.value(5, 'm')
+          && d.createdAt < request.time + duration.value(5, 'm')
+          && d.results is list && d.results.size() >= 1 && d.results.size() <= 3
+          && result(d.results[0])
+          && (d.results.size() < 2 || result(d.results[1]))
+          && (d.results.size() < 3 || result(d.results[2]));
+      }
+      allow get, list, delete: if owner();
+      allow create: if owner() && id.matches('[0-9a-f]{32}') && summary(request.resource.data);
+    }
+  }
+}

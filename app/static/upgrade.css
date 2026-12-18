@@ -1,0 +1,29 @@
+#splash{position:fixed;inset:0;z-index:300;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at center,#1b3341,#0c141d 70%);pointer-events:none;animation:failsafe .35s 3s forwards;transition:opacity .4s}
+#splash.done{opacity:0}
+.splashCore{width:min(88vw,520px);perspective:850px;color:#c6dbe1;font-size:14px}
+.metal,.lens{isolation:isolate;position:relative}
+.metal{animation:reveal 1.25s cubic-bezier(.2,.68,.24,1) both;filter:drop-shadow(0 9px 22px #25d5cc26);overflow:hidden;mask-image:radial-gradient(ellipse,#000 46%,transparent 72%)}
+.metal img,.metal canvas{display:block;width:100%;height:auto}
+.lens{box-shadow:0 2px 0 #4e7080,0 4px 0 #0b151d,0 0 14px #349dba38;animation:reveal .9s ease-out}
+.lens:after,.metal:after{content:'';position:absolute;inset:-20%;background:linear-gradient(110deg,transparent 39%,#cbfaff5c 49%,transparent 57%);transform:translateX(120%);animation:glint 1.4s ease both;pointer-events:none}
+.brand:hover .lens,.mobileLogo:hover .lens{transform:perspective(220px) rotateY(16deg) rotateX(8deg)}
+.loadingLine{margin:6px auto 16px;width:36%;height:3px;overflow:hidden;border-radius:10px;background:#304858}
+.loadingLine:after{display:block;content:'';width:55%;height:100%;background:#6de1d6;animation:scan .7s ease alternate 4}
+@keyframes reveal{from{opacity:0;transform:perspective(750px) translateZ(-170px) rotateY(-32deg) rotateX(12deg)}70%{transform:perspective(750px) translateZ(15px) rotateY(4deg)}to{opacity:1;transform:perspective(750px) rotateY(0)}}
+@keyframes glint{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+@keyframes failsafe{to{opacity:0;visibility:hidden}}
+.stat{text-align:left;min-width:0;gap:6px}
+.stat:hover{background:#263b46;border-color:#60b8ac}
+.stat:active{transform:translateY(1px)}
+.locale{display:flex;align-items:center;position:relative}
+.locale svg{position:absolute;left:10px;pointer-events:none;color:var(--accent)}
+.locale select{padding:8px 6px 8px 30px;cursor:pointer}
+.locale select:hover{border-color:var(--accent)}
+#rail nav a{padding-block:9px}
+:lang(hi),:lang(mr){line-height:1.6;letter-spacing:normal}
+#top strong{overflow-wrap:anywhere}
+.record>*{min-width:0}
+@media(max-width:1100px){#status{font-size:0;gap:0}.stat{padding:13px}}
+@media(max-width:740px){#top .row{gap:5px}#top .primary{font-size:0;gap:0;padding:10px}#top .primary svg{width:19px}#top .primary[href]{font-size:12px}.locale select{font-size:13px;padding:8px;width:86px}.locale svg{display:none}#top strong{font-size:13px}#top{padding-inline:10px}#top .mobile{padding-right:3px}#status{margin:0 7px}.record .badge{white-space:normal}}
+@media(max-width:410px){.statIcon{display:none}#status{display:none}.sectionhead{flex-wrap:wrap}.mobileLogo .lens{width:28px;height:28px}.mobileLogo{font-size:16px}.row.between{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce),print{#splash{display:none}.lens:after{display:none}.brand:hover .lens,.mobileLogo:hover .lens{transform:none}}

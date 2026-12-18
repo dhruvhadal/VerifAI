@@ -1,0 +1,11 @@
+{
+  "threshold": 0.6259003281593324,
+  "validation_target_fpr": 0.05,
+  "validation_genuine": 5000,
+  "allowed_fp": 250,
+  "models": {
+    "best.safetensors": "a35fe5bdd3dd244b35d916394798da2457f10f69de8347bcc7f18991de3da926",
+    "config.json": "4f17a50986628bef8457b286e29defe1c3f3fa3f5aeb453ef5334ba1944293f2"
+  },
+  "rule": "Only raise 0.5 when validation exceeds target. Reject ties at boundary. Score >= cutoff is positive. All-negative operating points are unusable."
+}

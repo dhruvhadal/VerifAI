@@ -1,0 +1,6 @@
+app/models/speech/encoder/model.safetensors filter=lfs diff=lfs merge=lfs -text
+app/language/whisper-tiny/model.safetensors filter=lfs diff=lfs merge=lfs -text
+* text=auto
+app/models/** -text
+*.cmd text eol=crlf
+*.safetensors -text

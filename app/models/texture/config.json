@@ -1,0 +1,14 @@
+{
+  "model": "clip texture logistic regression",
+  "C": 0.01,
+  "validation_loss": 0.3555646449514391,
+  "training_clips": 600,
+  "eligible": 600,
+  "training_rows": 1800,
+  "validation_clips": 180,
+  "additional_h264": true,
+  "dimensions": 336,
+  "seed": 42,
+  "positive_class": "face_swap",
+  "minimum_frames": 3
+}

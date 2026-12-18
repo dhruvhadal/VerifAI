@@ -1,0 +1,733 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VerifAI | Technical guide</title><style>body{max-width:980px;margin:auto;padding:4vw;color:#1a3241;font:17px/1.58 system-ui}h1{background:#10212e;color:white;padding:32px;border-bottom:6px solid #24bfa9;line-height:1.2}h2{color:#006862;border-top:2px solid #bce5dc;padding-top:18px;margin-top:42px}a{color:#006862}.toc ul{columns:2;padding:22px;background:#e9f6f5;list-style:none}table{border-collapse:collapse;width:100%;font-size:.88em}td,th{padding:8px;text-align:left;border:1px solid #cedde4}th{background:#1e3949;color:white}tr:nth-child(even){background:#eef6f8}pre{background:#10212e;color:white;padding:16px;overflow:auto}p,td,li{overflow-wrap:anywhere}@media(max-width:780px){table{display:block;overflow:auto}.toc ul{columns:1}}@media print{@page{size:A4;margin:14mm}body{padding:0;font-size:10pt}h2,h3{break-after:avoid}tr,pre{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}th,h1,pre{color:black;background:white}table{font-size:8pt}}</style><body><h1 id="verifai-media-forensics">VerifAI | Media Forensics</h1><div class="toc">
+<ul>
+<li><a href="#1-executive-overview">1. Executive overview</a></li>
+<li><a href="#2-architecture-and-data-flow">2. Architecture and data flow</a></li>
+<li><a href="#3-web-interface-and-user-journey">3. Web interface and user journey</a></li>
+<li><a href="#4-media-processing-and-model-design">4. Media processing and model design</a></li>
+<li><a href="#5-decisions-and-report-interpretation">5. Decisions and report interpretation</a></li>
+<li><a href="#6-datasets-training-and-reproducibility">6. Datasets, training and reproducibility</a></li>
+<li><a href="#7-performance-and-error-analysis">7. Performance and error analysis</a></li>
+<li><a href="#8-api-and-middleware">8. API and middleware</a></li>
+<li><a href="#9-firebase-privacy-and-retention">9. Firebase, privacy and retention</a></li>
+<li><a href="#10-setup-testing-and-maintenance">10. Setup, testing and maintenance</a></li>
+<li><a href="#11-team-handoff-and-judging-notes">11. Team handoff and judging notes</a></li>
+<li><a href="#12-evidence-index">12. Evidence index</a></li>
+</ul>
+</div>
+
+<p><strong>PS09 • Project overview and technical reference • Trilingual Windows release</strong></p>
+<p>For the project team, reviewers and developers. Earlier research files use the working name VeriGuard. This guide describes the local VerifAI application and distinguishes its measured results from proposed improvements.</p>
+<h2 id="1-executive-overview">1. Executive overview</h2>
+<p>VerifAI helps a reviewer decide which media deserve further investigation. A user selects one file, inspects its fingerprint, runs local analysis and receives a report explaining which checks ran, their scores and their limits. The reviewer can download JSON, print a PDF or optionally save a compact private summary.</p>
+<p><strong>The central design decision is to allow uncertainty.</strong> A face swap, a synthetic portrait and spoofed speech are different tasks. A single percentage would obscure disagreements and unsupported inputs. The application preserves the separate readings and asks for manual review when evidence is inadequate.</p>
+<table>
+<thead>
+<tr>
+<th>Project measure</th>
+<th>Verified scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inputs</td>
+<td>Still images, videos and standalone audio</td>
+</tr>
+<tr>
+<td>Detection</td>
+<td>Five classifiers covering four benchmark tasks</td>
+</tr>
+<tr>
+<td>Additional analysis</td>
+<td>Independent spoken-language estimate using Whisper Tiny</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>381,085 labeled items after image deduplication, 214,718 training items used, 110,320 scored test items counting each video once</td>
+</tr>
+<tr>
+<td>Interface</td>
+<td>English, Hindi and Marathi, with local preference storage</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>Browser and Python service on the same computer, optional Firebase account</td>
+</tr>
+<tr>
+<td>Key limitation</td>
+<td>No validated overall application accuracy or reliable general-purpose authenticity guarantee</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Demonstration sequence.</strong> Start the local server, select a permitted original file and verify its name and fingerprint. Start analysis, open the individual readings, explain any exclusions, then export the report. If comparing two runs, record the input SHA-256, model hashes, cutoffs and inspected timestamps. Use the original file for both runs.</p>
+<h2 id="2-architecture-and-data-flow">2. Architecture and data flow</h2>
+<pre><code class="language-text">Browser on the user's device
+  HTML + CSS + JavaScript modules
+  choose file → preview → optional Web Crypto SHA-256
+       │
+       │ multipart POST /api/analyze
+       ▼
+FastAPI / Uvicorn on 127.0.0.1:8787
+  origin and size checks → optional identity verification → analysis lock
+  temporary file → decode → route by media type
+       ├─ image → CIFAKE or portrait classifier
+       ├─ video → shared face crops → EfficientNet + texture
+       │          first audio stream → experimental speech reading
+       └─ audio → centered window → Wav2Vec2 speech classifier
+  audio/video → separate Whisper language estimate
+  server fingerprint → UTC timestamp → local report
+       ├─ optional private readings → Firestore via authenticated REST
+       └─ browser → session history → JSON or print
+</code></pre>
+<p><strong>Boundary.</strong> Local means the browser sends the file to a Python process on this computer. The neural networks run there. Firebase provides identity and optional storage. Guests can perform local analysis without signing in. The dashboard and backend share an origin. A phone-sized browser layout is supported, while the loopback address only reaches the device running the service.</p>
+<table>
+<thead>
+<tr>
+<th>Source under app/</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start-VerifAI.cmd, launch.py</td>
+<td>Windows startup, environment and local server</td>
+</tr>
+<tr>
+<td>static/index.html, style.css, upgrade.css</td>
+<td>Application shell, responsive layout, logo and motion preferences</td>
+</tr>
+<tr>
+<td>static/main.js</td>
+<td>Routes, state, file selection, requests, account events, history and export actions</td>
+</tr>
+<tr>
+<td>static/views.js</td>
+<td>Shared controls, dashboard, filters, history and final verdict</td>
+</tr>
+<tr>
+<td>static/report.js, pages.js</td>
+<td>Staging, readings, inspection, print, settings, help and technology pages</td>
+</tr>
+<tr>
+<td>static/i18n.js, locales/hi.js, locales/mr.js</td>
+<td>English message keys, translated resources, formatting and persistence</td>
+</tr>
+<tr>
+<td>static/auth.js, vendor/</td>
+<td>Firebase browser integration, local SDK, fonts and icons</td>
+</tr>
+<tr>
+<td>server.py</td>
+<td>HTTP middleware, upload checks, inference lock, temporary storage, errors and response</td>
+</tr>
+<tr>
+<td>engine.py, texture.py</td>
+<td>Preprocessing, inference, threshold verification and texture features</td>
+</tr>
+<tr>
+<td>spoken_language.py, language/whisper-tiny/</td>
+<td>Independent language identification and local assets</td>
+</tr>
+<tr>
+<td>firebase_backend.py, firestore.rules</td>
+<td>Token verification, private summaries and database access policy</td>
+</tr>
+<tr>
+<td>models/<task>/</td>
+<td>Classifier artifacts, threshold manifests and historical test metrics</td>
+</tr>
+<tr>
+<td>test_firebase_backend.py, smoke_firebase.py, smoke.py</td>
+<td>Unit, integration and developer media checks</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-web-interface-and-user-journey">3. Web interface and user journey</h2>
+<p>The implementation uses native JavaScript modules and hash navigation. The team's 13 Stitch screen designs became shared views, tabs and error states. The supplied GIF uses CSS perspective and a light sweep. The startup overlay fades after about 1.35 seconds, with a CSS fallback after three seconds. Reduced motion bypasses the splash and uses still branding.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>What the user can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#dashboard</td>
+<td>Choose or drop a file, inspect session counts and open filtered results</td>
+</tr>
+<tr>
+<td>#analyse</td>
+<td>Read Media Limits, inspect the selected file, replace it, choose optional saving and run the check</td>
+</tr>
+<tr>
+<td>#report/{id}</td>
+<td>Read the verdict, inspect evidence, seek sampled video frames and export JSON</td>
+</tr>
+<tr>
+<td>#print/{id}</td>
+<td>Review a light print layout and use the browser's PDF option</td>
+</tr>
+<tr>
+<td>#history and #saved</td>
+<td>Search and filter session reports or open and delete private summaries</td>
+</tr>
+<tr>
+<td>#about and #pipeline</td>
+<td>Review model scope and processing stages</td>
+</tr>
+<tr>
+<td>#settings and #health</td>
+<td>Manage account and session, test connectivity and inspect model file availability</td>
+</tr>
+<tr>
+<td>#help</td>
+<td>Read evidence preservation guidance and access reporting resources. No complaint is filed automatically</td>
+</tr>
+</tbody>
+</table>
+<p>Unknown hashes show a recovery page. Unsaved reports depend on active tab memory. Refreshing a local report can therefore show an unavailable message. Saved IDs can be resolved after authentication. The built-in demonstration upload has been removed.</p>
+<p><strong>Localization.</strong> The selector updates text, accessible labels, form placeholders and dates. A MutationObserver handles newly inserted views. Original text is retained in a WeakMap to allow reversible switching without replacing the file or player. The preference key is <code>verifai.locale</code>. The current Hindi and Marathi catalogs have 354 entries each. English is the fallback. Machine-readable JSON retains stable field names. Language choice never selects an inference model.</p>
+<h2 id="4-media-processing-and-model-design">4. Media processing and model design</h2>
+<h3 id="41-images">4.1 Images</h3>
+<p>Single-frame JPG/JPEG, PNG or WebP, up to 16 million pixels. Native 32 × 32 images select CIFAKE. Other sizes enter the portrait path. Resizing an arbitrary photo to force the CIFAKE route would invalidate its interpretation.</p>
+<p>The portrait gate uses an OpenCV frontal-face cascade on a thumbnail up to 720 × 720. It requires exactly one face, an image short side of at least 96 pixels and face width of at least 35% of the thumbnail's short side. The gate tests suitability. The classifier receives the image, rather than an isolated detector box. Small faces in press photos and crowds often cause abstention.</p>
+<p>Both classifiers use normalized 224 × 224 input and a frozen EfficientNet-B0 feature extractor. Each independently trained 1,280-to-1 linear head has 1,281 trainable parameters including bias. Sigmoid maps the output into the score range. The image runs used ten epochs and validation checkpoint selection.</p>
+<h3 id="42-video">4.2 Video</h3>
+<p>MP4, MOV, AVI and WebM are accepted subject to successful decoding. Limits are 90 seconds, 9 million pixels per frame, 240 fps and 6–5,400 frames. All uploads share the 64 MiB file limit.</p>
+<ol>
+<li>Read frame count and frame rate through OpenCV with FFmpeg. Select six evenly spaced positions between 10% and 90% of the frame index range. If rounding repeats indices, use the entire range.</li>
+<li>Decode selected frames and apply a quality-85 JPEG round trip. Keep frames with exactly one detected face. Resize each face to 128 × 128 and encode at JPEG quality 94.</li>
+<li>Retain the frame index divided by fps as an approximate timestamp. Optional previews use the inspected frames. Require at least three usable crops.</li>
+<li>Average 1,280 EfficientNet features across the usable crops. Apply a standardized logistic classifier to produce one clip score.</li>
+<li>Independently compute texture features from grayscale and chroma channels. Three Gaussian residual scales and a Laplacian produce 12 maps. Seven statistics across two regional contrasts give 168 descriptors per face. Pool their means and standard deviations into 336 clip features.</li>
+<li>For each logistic head, standardize using training means and scales, multiply by learned coefficients, add bias and apply sigmoid. Compare each score with its own cutoff. The final result depends on agreement.</li>
+</ol>
+<p>This method inspects a sparse set of faces. It does not measure lip synchronization, track identities, locate every altered frame or prove which region was manipulated. A timestamp means the frame was inspected.</p>
+<h3 id="43-speech">4.3 Speech</h3>
+<p>WAV, FLAC, MP3 and M4A are supported. The direct audio reader accepts 8–192 kHz and up to eight channels. FFmpeg extracts the first audio stream of M4A or video, limited to the first 90 seconds. The detector selects a central window of up to four seconds, mixes to mono and resamples to 16 kHz. It rejects non-finite values, less than one second of audio or standard deviation below 0.0001.</p>
+<p>Accepted signals are standardized and right-padded to 64,000 samples. Frozen Wav2Vec2 Base produces hidden representations. Mean and standard deviation over valid time steps give 1,536 features. The head uses a 128-unit dense layer, ReLU, 0.3 dropout and one logit. Validation loss selected epoch 3 of 6. A short window can miss a manipulated passage elsewhere.</p>
+<h3 id="44-spoken-language">4.4 Spoken language</h3>
+<p>Whisper Tiny estimates a single language from up to the first 30 seconds at 16 kHz. The input requires at least two seconds of usable audio. The top language score must reach 0.65 and exceed the runner-up by at least 0.25. Ambiguous speech may return uncertain. Missing or failed extraction may return unavailable.</p>
+<p>A small FLEURS development check returned correct labels for 5/5 US English, 3/5 Hindi and 2/5 Marathi recordings. The other five were uncertain. These 15 examples measure only a language-identification smoke test. Hindi and Marathi <strong>deepfake accuracy remains unverified</strong>. The app neither transcribes nor translates the audio.</p>
+<h2 id="5-decisions-and-report-interpretation">5. Decisions and report interpretation</h2>
+<p>A supported reading is Flagged when its unrounded score reaches or exceeds its own threshold. Scores are model indicators, not calibrated odds. Complete means processing finished. An inconclusive check can still expose a technical score for review.</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Current application outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supported image or standalone speech reaches cutoff</td>
+<td>Flagged</td>
+</tr>
+<tr>
+<td>Supported image or standalone speech below cutoff</td>
+<td>Below cutoff</td>
+</tr>
+<tr>
+<td>Insufficient usable evidence</td>
+<td>Inconclusive or input error, depending on whether the file can be processed</td>
+</tr>
+<tr>
+<td>Both visual video readings reach cutoff</td>
+<td>Flagged, even when speech is inconclusive</td>
+</tr>
+<tr>
+<td>Visual readings disagree</td>
+<td>Both visual statuses become Inconclusive</td>
+</tr>
+<tr>
+<td>Both visual readings below cutoff</td>
+<td>Visual readings are Below cutoff. The overall video remains Inconclusive because embedded speech is excluded or absent</td>
+</tr>
+<tr>
+<td>Video speech alone exceeds cutoff</td>
+<td>Cannot trigger a Flagged video verdict</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Important implementation consequence.</strong> The current video path effectively yields Flagged or Inconclusive at the overall level. A reviewer must inspect the visual section to distinguish low visual readings from disagreement. This follows from the embedded speech override in engine.py and the aggregate verdict in static/views.js.</p>
+<h3 id="worked-example-from-the-investigated-clip">Worked example from the investigated clip</h3>
+<p>Five of six frames were usable at 0.50, 1.33, 2.17, 3.79 and 4.62 seconds. EfficientNet scored 0.5176 against 0.7412. Texture scored 0.8059 against 0.5000. The two models disagreed. Embedded speech scored approximately 1.0000 but lies outside the standalone benchmark. <strong>Inconclusive</strong> was the expected result under the current rules.</p>
+<p>Three local API runs gave identical scores with and without previews. The pre-redesign detector code with the installed weights also reproduced both visual scores. The earlier reported Flagged result could not be independently reconstructed. This verifies repeatability for one file, not its authenticity.</p>
+<h2 id="6-datasets-training-and-reproducibility">6. Datasets, training and reproducibility</h2>
+<table>
+<thead>
+<tr>
+<th>Collection and task</th>
+<th style="text-align: right;">Train partition</th>
+<th style="text-align: right;">Validation</th>
+<th style="text-align: right;">Held-out</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>140k Real and Fake Faces, FFHQ versus StyleGAN</td>
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">20,000</td>
+<td style="text-align: right;">20,000</td>
+<td style="text-align: right;">140,000</td>
+</tr>
+<tr>
+<td>CIFAKE after exact deduplication</td>
+<td style="text-align: right;">88,831</td>
+<td style="text-align: right;">9,871</td>
+<td style="text-align: right;">19,962</td>
+<td style="text-align: right;">118,664</td>
+</tr>
+<tr>
+<td>ASVspoof 2019 LA protocol</td>
+<td style="text-align: right;">25,380</td>
+<td style="text-align: right;">24,844</td>
+<td style="text-align: right;">71,237</td>
+<td style="text-align: right;">121,461</td>
+</tr>
+<tr>
+<td>VidTIMIT originals and DeepfakeTIMIT swaps</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">960</td>
+</tr>
+<tr>
+<td><strong>Total before signal quality exclusions</strong></td>
+<td style="text-align: right;"><strong>214,811</strong></td>
+<td style="text-align: right;"><strong>54,895</strong></td>
+<td style="text-align: right;"><strong>111,379</strong></td>
+<td style="text-align: right;"><strong>381,085</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Five source collections are grouped into four tasks, counting the portrait package as one collection. The raw inventory contained 382,421 examples. Removing 1,336 duplicate CIFAKE entries produced the table. Speech quality checks excluded 93 training, 125 validation and 1,059 evaluation files. This leaves 214,718 training items, 54,770 validation items and 110,320 scored evaluation items. A clip variant is a labeled item. These totals do not count unique people or independent events.</p>
+<p>The matched video collection contains 320 original clips and 320 swaps at each of two quality levels. It covers 32 identities. Six unseen people in three pairs appear in the held-out set. The primary archive yielded 5,758 crops. Training on 600 source clips with JPEG and H.264 variants generated 1,800 training rows. Re-encodes share content with their parent clips. The video classifier uses class-balanced logistic regression.</p>
+<h3 id="reproduction-map">Reproduction map</h3>
+<table>
+<thead>
+<tr>
+<th>Workspace location</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VG-input/</td>
+<td>Early pilots and small input archives. Pilot scores are superseded</td>
+</tr>
+<tr>
+<td>VG-scale/</td>
+<td>Full image preparation, ASVspoof protocol verification and dataset audits</td>
+</tr>
+<tr>
+<td>VG-video/F1_Images_Full_T4.ipynb</td>
+<td>Full frozen-feature image head training</td>
+</tr>
+<tr>
+<td>VG-video/F2_Speech_Full_T4.ipynb</td>
+<td>Speech features, head selection and evaluation</td>
+</tr>
+<tr>
+<td>VG-video/F3_Cross_Dataset_CPU.ipynb</td>
+<td>Evaluate frozen image heads on the opposite dataset</td>
+</tr>
+<tr>
+<td>VG-video/V1_Video_Expand_CPU.ipynb</td>
+<td>Matched clip preparation</td>
+</tr>
+<tr>
+<td>VG-video/V2_Video_Full_CPU.ipynb</td>
+<td>Video baseline and compression experiments</td>
+</tr>
+<tr>
+<td>VG-video/V3_Video_EfficientNet_T4.ipynb</td>
+<td>Primary visual video experiment</td>
+</tr>
+<tr>
+<td>app/VG_Export.ipynb, import_models.py, verify.py</td>
+<td>Export, import and local parity checks</td>
+</tr>
+</tbody>
+</table>
+<p>Use the workspace notebooks with their expected Drive paths and permitted source archives. Run preparation before training. Keep source recordings, identities and transformed variants in their assigned partitions. Choose checkpoints and cutoffs on validation data, freeze artifacts and evaluate the held-out set. Retain hashes, split manifests and test metrics together. Full training archives are outside the Windows distribution. The delivery package is sufficient for inference. Granting access to every dataset proposed during planning was never required for these reported runs.</p>
+<h2 id="7-performance-and-error-analysis">7. Performance and error analysis</h2>
+<p>The tables below are generated from the five shipped <code>models/&lt;task&gt;/test_metrics.json</code> files. The locked threshold in each file was checked against its model manifest. Percentages use scored items as the denominator for accuracy. Both video rows use the same 180 clips.</p>
+<table>
+<thead>
+<tr>
+<th>Classifier</th>
+<th style="text-align: right;">Scored</th>
+<th style="text-align: right;">Cutoff</th>
+<th style="text-align: right;">Accuracy</th>
+<th style="text-align: right;">Precision</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">FPR</th>
+<th style="text-align: right;">F1</th>
+<th style="text-align: right;">ROC AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Portraits</td>
+<td style="text-align: right;">20,000</td>
+<td style="text-align: right;">0.778016</td>
+<td style="text-align: right;">76.37%</td>
+<td style="text-align: right;">92.30%</td>
+<td style="text-align: right;">57.53%</td>
+<td style="text-align: right;">4.80%</td>
+<td style="text-align: right;">70.88%</td>
+<td style="text-align: right;">0.9091</td>
+</tr>
+<tr>
+<td>CIFAKE</td>
+<td style="text-align: right;">19,962</td>
+<td style="text-align: right;">0.625900</td>
+<td style="text-align: right;">92.49%</td>
+<td style="text-align: right;">94.96%</td>
+<td style="text-align: right;">89.70%</td>
+<td style="text-align: right;">4.74%</td>
+<td style="text-align: right;">92.26%</td>
+<td style="text-align: right;">0.9803</td>
+</tr>
+<tr>
+<td>Video EfficientNet</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">0.741213</td>
+<td style="text-align: right;">59.44%</td>
+<td style="text-align: right;">96.08%</td>
+<td style="text-align: right;">40.83%</td>
+<td style="text-align: right;">3.33%</td>
+<td style="text-align: right;">57.31%</td>
+<td style="text-align: right;">0.9300</td>
+</tr>
+<tr>
+<td>Video texture</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">0.500000</td>
+<td style="text-align: right;">95.56%</td>
+<td style="text-align: right;">96.67%</td>
+<td style="text-align: right;">96.67%</td>
+<td style="text-align: right;">6.67%</td>
+<td style="text-align: right;">96.67%</td>
+<td style="text-align: right;">0.9826</td>
+</tr>
+<tr>
+<td>Speech</td>
+<td style="text-align: right;">70,178</td>
+<td style="text-align: right;">0.500000</td>
+<td style="text-align: right;">94.60%</td>
+<td style="text-align: right;">99.51%</td>
+<td style="text-align: right;">94.44%</td>
+<td style="text-align: right;">4.00%</td>
+<td style="text-align: right;">96.91%</td>
+<td style="text-align: right;">0.9903</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Classifier</th>
+<th style="text-align: right;">TN</th>
+<th style="text-align: right;">FP</th>
+<th style="text-align: right;">FN</th>
+<th style="text-align: right;">TP</th>
+<th style="text-align: right;">Accuracy at 0.50</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Portraits</td>
+<td style="text-align: right;">9,520</td>
+<td style="text-align: right;">480</td>
+<td style="text-align: right;">4,247</td>
+<td style="text-align: right;">5,753</td>
+<td style="text-align: right;">82.66%</td>
+</tr>
+<tr>
+<td>CIFAKE</td>
+<td style="text-align: right;">9,526</td>
+<td style="text-align: right;">474</td>
+<td style="text-align: right;">1,026</td>
+<td style="text-align: right;">8,936</td>
+<td style="text-align: right;">92.88%</td>
+</tr>
+<tr>
+<td>Video EfficientNet</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">74.44%</td>
+</tr>
+<tr>
+<td>Video texture</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">116</td>
+<td style="text-align: right;">95.56%</td>
+</tr>
+<tr>
+<td>Speech</td>
+<td style="text-align: right;">7,060</td>
+<td style="text-align: right;">294</td>
+<td style="text-align: right;">3,493</td>
+<td style="text-align: right;">59,331</td>
+<td style="text-align: right;">94.60%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reading the metrics.</strong> TP means a manipulated item was flagged, FP means a genuine item was flagged, TN means genuine and below threshold, FN means manipulated and missed. Accuracy is (TP + TN) / scored. Precision is TP / (TP + FP). Recall is TP / (TP + FN). False-positive rate is FP / (TN + FP). F1 is the harmonic mean of precision and recall. ROC AUC measures ranking across thresholds. Coverage is scored / eligible. Speech coverage was 98.51%. Other benchmark files show complete scoring on their prepared test sets. Real uploads may have lower coverage.</p>
+<p><strong>Threshold selection.</strong> The validation procedure targeted at most 5% false positives, starting at 0.5 and raising the cutoff where necessary. The target is not guaranteed on unseen files. For primary video, raising the threshold reduced false alarms from five to two and increased misses from 41 to 71. Reporting only precision would hide the lower recall.</p>
+<h3 id="stress-tests">Stress tests</h3>
+<table>
+<thead>
+<tr>
+<th>Frozen evaluation</th>
+<th style="text-align: right;">Accuracy</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Portrait classifier on CIFAKE</td>
+<td style="text-align: right;">49.75%</td>
+<td>Recall fell to 3.60%</td>
+</tr>
+<tr>
+<td>CIFAKE classifier on portraits</td>
+<td style="text-align: right;">49.15%</td>
+<td>False positives reached 39.07%</td>
+</tr>
+<tr>
+<td>EfficientNet video with JPEG quality 45</td>
+<td style="text-align: right;">57.78%</td>
+<td>4 of 60 genuine clips flagged</td>
+</tr>
+<tr>
+<td>EfficientNet video with H.264</td>
+<td style="text-align: right;">60.00%</td>
+<td>5 of 60 genuine clips flagged</td>
+</tr>
+<tr>
+<td>Texture with JPEG quality 45</td>
+<td style="text-align: right;">72.78%</td>
+<td>22 of 60 genuine clips flagged</td>
+</tr>
+<tr>
+<td>Texture with H.264</td>
+<td style="text-align: right;">82.22%</td>
+<td>29 of 60 genuine clips flagged</td>
+</tr>
+</tbody>
+</table>
+<p>Compression is a major confounder. The strong texture result on the matched benchmark cannot be generalized to social media. The three codec conditions reuse the same clips. The aggregate video decision needs a paired evaluation with abstention counts. Separate confusion matrices cannot determine how often the two classifiers agree on individual files.</p>
+<h2 id="8-api-and-middleware">8. API and middleware</h2>
+<p>Base URL <code>http://127.0.0.1:8787</code>. Accounts use a Firebase ID token in the Authorization Bearer header. Keep tokens out of screenshots and logs.</p>
+<table>
+<thead>
+<tr>
+<th>Method and endpoint</th>
+<th>Authentication</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET /</td>
+<td>Public local</td>
+<td>Application shell</td>
+</tr>
+<tr>
+<td>GET /api/status</td>
+<td>Public local</td>
+<td>Device, model file availability, busy flag and maxBytes</td>
+</tr>
+<tr>
+<td>GET /api/client-config</td>
+<td>Public local</td>
+<td>Firebase browser configuration</td>
+</tr>
+<tr>
+<td>POST /api/analyze</td>
+<td>Guest by default</td>
+<td>Multipart field file. Optional frames=true for video previews. save=true requires sign-in</td>
+</tr>
+<tr>
+<td>GET /api/me</td>
+<td>Required</td>
+<td>Verified user ID</td>
+</tr>
+<tr>
+<td>GET /api/history</td>
+<td>Required</td>
+<td>Newest first. Default limit 20, range 1–50. Send nextCursor as cursor</td>
+</tr>
+<tr>
+<td>GET /api/history/{id}</td>
+<td>Required</td>
+<td>One private summary</td>
+</tr>
+<tr>
+<td>DELETE /api/history/{id}</td>
+<td>Required</td>
+<td>Remove one summary, HTTP 204 on success</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request lifecycle.</strong> The middleware checks the Origin of writes when supplied and requires numeric POST Content-Length within the file limit plus 65,536 bytes of overhead. The service uses a nonblocking process-local lock. A second simultaneous analysis receives 409. A temporary file is written in 1 MiB chunks and checked against 67,108,864 bytes. Decoder validation follows extension routing. The server compares an optional X-Content-SHA256 with its computed digest. Temporary-directory cleanup runs when the analysis scope exits.</p>
+<p><strong>Response.</strong> The core fields are sha256, device, results, sampled_seconds and analysedAt. A reading carries model, score, threshold, status and detail. Optional fields include window_seconds on speech readings, framePreviews, language and history. The browser adds local file metadata and derives the aggregate assessment. JSON export omits preview URLs and embedded frame images. Print uses a light audit layout.</p>
+<table>
+<thead>
+<tr>
+<th>HTTP status</th>
+<th>Interpretation and recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401 / 403</td>
+<td>Refresh sign-in or verify account permissions and request origin</td>
+</tr>
+<tr>
+<td>409</td>
+<td>Wait for the active scan</td>
+</tr>
+<tr>
+<td>413</td>
+<td>Check file size and multipart request length</td>
+</tr>
+<tr>
+<td>415</td>
+<td>Select a supported file type</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Inspect format, decoding, fingerprint or integrity message</td>
+</tr>
+<tr>
+<td>503</td>
+<td>Check optional account or history service availability</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-firebase-privacy-and-retention">9. Firebase, privacy and retention</h2>
+<p>The project configuration identifies Firestore Standard in Mumbai, asia-south1. Firebase Authentication handles email/password sign-in, registration and reset. The backend verifies ID tokens and sends requests to Firestore under the authenticated user identity. Firestore rules provide a separate access boundary. Local file analysis is independent of database availability.</p>
+<table>
+<thead>
+<tr>
+<th>Storage</th>
+<th>Contents</th>
+<th>Lifetime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browser memory</td>
+<td>File preview, full readings, filename, fingerprint, optional thumbnails</td>
+<td>Prior preview released on the next completed analysis. Session reports clear on refresh, sign-out or session clear</td>
+</tr>
+<tr>
+<td>Browser localStorage</td>
+<td>Interface preference</td>
+<td>Until changed or cleared</td>
+</tr>
+<tr>
+<td>Local temporary directory</td>
+<td>Uploaded bytes and temporary extraction files</td>
+<td>Normal request scope</td>
+</tr>
+<tr>
+<td>Firestore users/{uid}/analyses/{id}</td>
+<td>kind, createdAt, results with model, status, score and threshold</td>
+<td>Opt-in, retained until deleted</td>
+</tr>
+<tr>
+<td>User downloads</td>
+<td>JSON or PDF may contain filenames, hashes and readings</td>
+<td>Managed by the user</td>
+</tr>
+</tbody>
+</table>
+<p>A confirmed save returns saved=true and an ID. A denied write can return false. A timeout may return null because the write could have succeeded. Refresh saved history before retrying. Saved summaries omit raw media, filenames, fingerprint, language estimate, frame previews and detailed timestamps. They cannot reconstruct the original file.</p>
+<p>SHA-256 can compare byte identity. It cannot establish the recording source or prove that an event occurred. Keep original files separately if later independent review is needed. The local service sets no-store and a content security policy. The local architecture has no public hosting configuration, durable job queue or production scaling guarantee.</p>
+<h2 id="10-setup-testing-and-maintenance">10. Setup, testing and maintenance</h2>
+<p>Extract the full Windows archive and install 64-bit Python 3.13 with the Windows launcher. Double-click Start-VerifAI.cmd. First setup downloads dependencies. Keep the server console open. The current workspace can also be started from PowerShell.</p>
+<pre><code class="language-powershell">Set-Location 'E:\VERIF.AI\app'
+.\Start-VerifAI.cmd
+</code></pre>
+<p>Run the following in a second PowerShell window. Replace the example path with a permitted local file. The request below performs guest analysis without cloud saving.</p>
+<pre><code class="language-powershell">Set-Location 'E:\VERIF.AI\app'
+Invoke-RestMethod 'http://127.0.0.1:8787/api/status'
+.\.venv\Scripts\python.exe -m unittest -v test_firebase_backend
+curl.exe -F &quot;file=@C:\Media\clip.mp4&quot; &quot;http://127.0.0.1:8787/api/analyze?frames=true&quot;
+</code></pre>
+<p>The runtime chooses CUDA when available and otherwise uses CPU. Torch uses four CPU threads and OpenCV uses two. The first audio request can take longer while encoders load. A healthy status endpoint reports file presence. The engine additionally verifies SHA-256 digests listed in threshold.json during scoring. Restore matching artifacts if this check fails.</p>
+<p><strong>Verification record.</strong> The local status endpoint reported CPU, all five model entries available and a 64 MiB limit. All 11 backend unit tests passed during documentation review. The test client emitted an httpx deprecation warning. Earlier UI checks covered mobile through desktop, locale persistence, report navigation and form validation. The prior video replay is documented in section 5. Full retraining, fresh live Firebase writes and general accuracy testing were outside this documentation pass.</p>
+<p>For developer regression testing, smoke.py needs the local fixture archives. smoke_firebase.py --live creates temporary accounts and performs real writes and cleanup. Run it only in an authorized test environment. Review FIREBASE.md for configuration and rules. Do not include administrator credentials in a release.</p>
+<h3 id="runtime-dependency-pins">Runtime dependency pins</h3>
+<pre><code class="language-text">torch==2.9.1
+torchvision==0.24.1
+transformers==4.57.6
+uvicorn==0.58.0
+fastapi==0.168.3
+python-multipart==0.0.37
+numpy==2.5.5
+scipy==1.18.1
+Pillow==13.0.0
+soundfile==0.14.0
+imageio-ffmpeg==0.8.2
+opencv-python-headless==4.14.0.94
+safetensors==0.8.0
+PyJWT[crypto]==2.15.1
+requests==2.34.2
+httpx==0.28.1
+</code></pre>
+<p>Torch and Torchvision run vision and speech networks. Transformers loads Wav2Vec2 and Whisper. OpenCV, Pillow, SoundFile, SciPy, NumPy and FFmpeg handle media. Safetensors and NPZ hold model parameters. FastAPI, Uvicorn and multipart provide the HTTP service. PyJWT and Requests support authentication and REST calls. HTTPX supports testing. Browser assets include Firebase Web SDK 13.5.1, IBM Plex and Lucide. Training notebooks have separate dependencies including scikit-learn for logistic regression.</p>
+<h2 id="11-team-handoff-and-judging-notes">11. Team handoff and judging notes</h2>
+<table>
+<thead>
+<tr>
+<th>Suggested owner</th>
+<th>Responsibility</th>
+<th>Evidence to bring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vision</td>
+<td>Portraits, CIFAKE, face crops, texture and compression</td>
+<td>Error counts, cutoff manifests, original and recompressed pairs</td>
+</tr>
+<tr>
+<td>Speech and evaluation</td>
+<td>ASVspoof, language identification and abstention</td>
+<td>Protocol splits, coverage and unsupported audio examples</td>
+</tr>
+<tr>
+<td>Backend and data</td>
+<td>FastAPI, middleware, authentication and Firestore</td>
+<td>Test results, access rules, opt-in data fields and deletion behavior</td>
+</tr>
+<tr>
+<td>Interface and demo</td>
+<td>Responsive routes, translation and exports</td>
+<td>Live file workflow, readable report, language switch and recovery cases</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What did the team build?</strong> The task-specific heads, feature pipeline, matched video experiments, validation-based thresholds, decision logic, integration and reporting workflow. EfficientNet, Wav2Vec2 and Whisper are pretrained dependencies. Keep attribution and dataset permissions with the submission. The earlier reference repository list alone does not establish reuse or originality.</p>
+<p><strong>Can a low score certify authenticity?</strong> No. It describes the configured check and sample only. Seek the original recording and independent corroboration.</p>
+<p><strong>Why can a visibly altered clip be missed?</strong> Six frames can miss short edits. Faces can be small or occluded. Recompression changes texture. New generators may differ from training examples. The primary video classifier missed 71 of 120 manipulated clips at the locked threshold.</p>
+<p><strong>What should be improved first?</strong> Freeze a paired, identity-separated test set with real phone footage and new manipulation methods. Measure both-model agreement, disagreement, unavailable results, false alarms and misses by codec. Compare six-frame sampling with denser alternatives on validation data. Evaluate multilingual standalone and embedded speech separately. Keep a fresh test set untouched until the policy is frozen.</p>
+<p><strong>Outside the current release.</strong> Heatmaps, temporal forgery localization, speaker identification, verified lip-sync analysis, C2PA signature validation and automated complaint filing are outside the implemented pipeline.</p>
+<h2 id="12-evidence-index">12. Evidence index</h2>
+<ul>
+<li>app/models/{portraits,cifake,video,texture,speech}/test_metrics.json and threshold.json provide benchmark counts, cutoffs and model integrity references.</li>
+<li>VG-video/VeriGuard-Judges-FAQ.md records inventory, training, cross-dataset results and compression tests. VG-video/Video-Run.md describes the video work.</li>
+<li>app/README.md, FIREBASE.md, UI-UPDATE.md and firestore.rules record setup, language checks, account behavior and deployment assumptions.</li>
+<li>app/engine.py, texture.py, spoken_language.py, server.py, firebase_backend.py and static/ are authoritative for the local application behavior. Historical metrics describe the evaluated datasets only.</li>
+</ul></body></html>

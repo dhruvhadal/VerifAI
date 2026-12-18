@@ -1,0 +1,20 @@
+{
+  "model": "EfficientNet B0, mean pooled 1280 features, balanced logistic regression",
+  "C": 0.001,
+  "validation_loss": 0.4278267680290084,
+  "encoder": "EfficientNet_B0_Weights.IMAGENET1K_V1",
+  "training_clips": 600,
+  "training_rows": 1800,
+  "eligible": 600,
+  "validation_clips": 180,
+  "minimum_frames": 3,
+  "seed": 42,
+  "positive_class": "face_swap",
+  "digests": {
+    "primary": "8d96497f5e1de2be80521e3702c3f2e346904fe78c384a32c00f7f138e2948b7",
+    "h264": "f504946b5d800752e8eb0d36a9371a37c58aacd2fd202fd67c81852a5af2d54e"
+  },
+  "preprocess": "See Video-Run.md for sampling, face crop and JPEG settings. Apply the torchvision weights transform per crop. Pool by mean before standardization.",
+  "torch": "2.14.1+cu130",
+  "torchvision": "0.29.1+cu130"
+}
