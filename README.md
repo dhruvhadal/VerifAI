@@ -1,5 +1,6 @@
 <div align="center">
-  <h1><img src="docs/verifai.svg" alt="VerifAI · Media forensics for images, video and speech. Five detection models and three report languages." width="100%"></h1>
+  <h1><img src="docs/intro.svg" alt="PS09 · Media forensics. Check the evidence before sharing. Image, video and speech analysis on your device." width="50%"><img src="app/static/verifai.gif" alt="VerifAI" width="50%"></h1>
+  <p><img src="docs/metrics.svg" alt="5 detection models · 214,718 training items · 110,320 test items scored · 3 report languages" width="100%"></p>
   <p><strong><a href="#one-recording-two-face-swaps">Inspect a case</a> &nbsp; · &nbsp; <a href="#explore-the-video-results">Explore 180 clips</a> &nbsp; · &nbsp; <a href="#run-the-app">Run locally</a> &nbsp; · &nbsp; <a href="#benchmark-results">See the KPIs</a> &nbsp; · &nbsp; <a href="app/VerifAI-Technical-Guide.md">Technical guide</a></strong></p>
 </div>
 
@@ -78,9 +79,6 @@ The first launch installs dependencies and opens the [local dashboard](http://12
 
 <details>
 <summary><strong>Walk through a file from upload to exported report</strong></summary>
-
-<p align="center"><img src="app/static/verifai.gif" alt="Official VerifAI camera lens animation from the opening screen" width="280"></p>
-
 
 1. **Choose File** · Select a permitted close-up portrait, short single-face video or clear recording. Check the preview and SHA-256 fingerprint.
 2. **Start Analysis** · Open the model readings. For video, inspect the sampled frames and compare the two signals with their cutoffs.

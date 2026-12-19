@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 122" width="1080" height="122" role="img" aria-labelledby="title desc">
+  <title id="title">VerifAI in numbers</title>
+  <desc id="desc">Five detection models, 214,718 training items, 110,320 test items scored and three report languages.</desc>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;font-size:19px;fill:#b8cdd9}
+    .count{font-size:35px;font-weight:700;fill:#f1f8fc;letter-spacing:-.8px}
+  </style>
+  <rect width="1080" height="122" rx="14" fill="#142534"/>
+  <path d="M248 25V97M520 25V97M800 25V97" stroke="#39566a"/>
+  <text x="44" y="55" class="count">5</text><text x="44" y="88">Detection models</text>
+  <text x="288" y="55" class="count">214,718</text><text x="288" y="88">Training items</text>
+  <text x="560" y="55" class="count">110,320</text><text x="560" y="88">Test items scored</text>
+  <text x="840" y="55" class="count">3</text><text x="840" y="88">Report languages</text>
+</svg>
