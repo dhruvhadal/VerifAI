@@ -1,47 +1,66 @@
 <div align="center">
-  <img src="app/static/verifai.gif" alt="VerifAI animated camera lens and wordmark" width="340">
-  <h1>VerifAI · Media Forensics</h1>
-  <p><strong>Check a photo, video or voice recording before you share it.</strong></p>
-  <p>English · हिन्दी · मराठी &nbsp; | &nbsp; Local inference &nbsp; | &nbsp; PS09 research prototype</p>
-  <p><a href="#run-the-app">Run the app</a> · <a href="#one-recording-two-face-swaps">See a real result</a> · <a href="#benchmark-results">Review the KPIs</a> · <a href="app/VerifAI-Technical-Guide.md">Technical guide</a></p>
+  <h1><img src="docs/verifai.svg" alt="VerifAI · Media forensics for images, video and speech. Five detection models and three report languages." width="100%"></h1>
+  <p><strong><a href="#one-recording-two-face-swaps">Inspect a case</a> &nbsp; · &nbsp; <a href="#explore-the-video-results">Explore 180 clips</a> &nbsp; · &nbsp; <a href="#run-the-app">Run locally</a> &nbsp; · &nbsp; <a href="#benchmark-results">See the KPIs</a> &nbsp; · &nbsp; <a href="app/VerifAI-Technical-Guide.md">Technical guide</a></strong></p>
 </div>
 
----
-
-VerifAI helps a reviewer investigate possible synthetic media on a Windows computer. Each report shows **what the models examined, which signals crossed a threshold, and what remains uncertain**. You can inspect the evidence, listen to the explanation in three languages and export a copy for review.
-
-## What sets VerifAI apart
-
-| Reviewer question | What VerifAI gives you |
-|---|---|
-| Why did this video raise a warning? | Separate face-swap and texture scores, a cutoff for each, and timestamps for the frames the models actually inspected. |
-| What if the checks disagree? | An **Inconclusive** verdict with the conflicting readings preserved. A reviewer can see exactly where the disagreement occurred. |
-| Can I check sensitive media without an account? | Yes. Guest analysis runs on your computer after setup. Cloud saving is optional and excludes the original media. |
-| Can someone understand the result without reading model scores? | **Listen to report** plays a plain-language explanation in English, Hindi or Marathi. The player and transcript work offline. |
-| Can another reviewer check my work? | The JSON and print reports include the file fingerprint and model readings. The repository includes test results, thresholds and code for comparing decision rules. |
+**Can you trust a video forwarded to you?** VerifAI shows which parts of a file it could check, where the models disagree and what to verify next. It runs locally on Windows and explains the findings in **English, हिन्दी and मराठी**.
 
 ## One recording, two face swaps
 
-**Why use two visual checks?** In this matched example, texture alone would have flagged all three clips, including the genuine original. Requiring agreement avoided that false alarm. It also left the higher-quality swap unresolved.
+A video crosses the face-texture cutoff, but its face-swap score is only **0.116**. Would you raise a flag?
 
-[![Matched video example. Original and higher-quality swap were inconclusive. The lower-quality swap crossed both thresholds and was flagged.](docs/video-comparison.svg)](VG-video/density.csv)
+<details>
+<summary><strong>Reveal the verdict and the true label</strong></summary>
 
-The bars show model scores, not probabilities. The white markers represent the [EfficientNet cutoff](app/models/video/threshold.json) of **0.7412** and the [texture cutoff](app/models/texture/threshold.json) of **0.5000**. To reproduce this example, open the [recorded scores](VG-video/density.csv) and filter for `fedw0/si1084` with `count = 6`.
+**Inconclusive. The clip was genuine.** Texture reached 0.588, above its 0.500 cutoff. EfficientNet stayed below 0.741. VerifAI requires both visual checks to flag a video, so the reviewer can inspect the disagreement before acting.
 
-**Hear the explanation for conflicting signals** &nbsp; [English](app/static/voice/en/videoTexture.mp3) · [हिन्दी](app/static/voice/hi/videoTexture.mp3) · [मराठी](app/static/voice/mr/videoTexture.mp3) · [Transcripts](app/static/voice-lines.js)
+Look at the next two rows in the chart. The same rule missed the higher-quality swap and caught the lower-quality one.
 
-### The trade-off across 180 labeled clips
+</details>
 
-We compared two rules on the **same 60 genuine recordings and 120 face swaps** at six sampled positions per clip. The comparison measures our own decision rules. We have not run a head-to-head evaluation against commercial products.
+[![Original and higher-quality swap were inconclusive. The lower-quality swap crossed both thresholds and was flagged.](docs/video-comparison.svg)](VG-video/density.csv)
 
-| Decision rule | Genuine clips flagged | Swaps flagged | Inconclusive |
-|---|---:|---:|---:|
-| Flag if either visual model crosses its cutoff | 6 / 60 | 116 / 120 | 0 / 180 |
-| **Current app** · Require both visual models to cross | **0 / 60** | **49 / 120** | **131 / 180** |
+The white markers show the cutoffs for [EfficientNet](app/models/video/threshold.json) and [face texture](app/models/texture/threshold.json). A score measures a model signal. It cannot tell you the probability that a clip is fake. [See the three source rows](VG-video/density.csv) for `fedw0/si1084` at six positions.
 
-The current rule avoided six false alarms but flagged 67 fewer swaps. All 60 genuine clips and 71 swaps were inconclusive. The app cannot verify embedded speech, so even two low visual scores leave the overall video unresolved. A reviewer should request the original recording before drawing a conclusion.
+**Listen to the app explain this disagreement** &nbsp; [English](app/static/voice/en/videoTexture.mp3) · [हिन्दी](app/static/voice/hi/videoTexture.mp3) · [मराठी](app/static/voice/mr/videoTexture.mp3) · [Read the transcripts](app/static/voice-lines.js)
+
+## Explore the video results
+
+We tested two rules on the same **60 genuine recordings and 120 face swaps** from six people. Requiring agreement avoided six false alarms but flagged **67 fewer swaps**. The difference was greatest on higher-quality swaps, where the count dropped from 56 to 12. Under the current rule, **131 of 180 results were inconclusive**.
+
+[![Each column represents one recording. Requiring both models flags 0 originals, 12 higher-quality swaps and 37 lower-quality swaps. Using either flags 6 originals, 56 higher-quality swaps and 60 lower-quality swaps.](docs/video-outcomes.svg)](docs/VerifAI-Explorer.html)
+
+> [!TIP]
+> **[Open the interactive benchmark file](docs/VerifAI-Explorer.html)** → On GitHub, choose **Download raw file**, then open the saved HTML in your browser. It runs offline with the recorded scores. No installation or media files are needed.
+>
+> Select **Show a changed verdict** and switch from **6 frames** to **18 frames**. Two clips trade places under the current rule, so the total stays at 49. Try **Either flags** to see which originals trigger false alarms.
+
+<details>
+<summary><strong>Compare counts, false alarms and inconclusive results for all four settings</strong></summary>
+
+| Sampled frames | Rule | Genuine flagged | Swaps flagged | Inconclusive |
+|---:|---|---:|---:|---:|
+| **6** | **Both · current app** | **0 / 60** | **49 / 120** | **131 / 180** |
+| 18 | Both | 0 / 60 | 49 / 120 | 131 / 180 |
+| 6 | Either | 6 / 60 | 116 / 120 | 0 / 180 |
+| 18 | Either | 6 / 60 | 117 / 120 | 0 / 180 |
+
+The current app leaves all 60 originals and 71 swaps unresolved. Embedded speech falls outside its validated audio task, so two low visual readings still leave the overall video inconclusive. The experimental rule considers visual evidence alone and returns **Below cutoff** when neither model flags a clip.
+
+These are exploratory comparisons on the same held-out clips. They measure our own decision rules. We have no head-to-head results against commercial products.
 
 [Review the experiment](app/Evaluation-Update.md) · [Inspect the decision code](app/static/views.js) · [Recalculate the counts](VG-video/measure.py)
+
+</details>
+
+## What sets VerifAI apart
+
+| What a reviewer needs | How VerifAI helps |
+|---|---|
+| Understand a warning | Inspect scores, cutoffs and sampled frames. Conflicting readings stay visible even when the overall verdict is inconclusive. |
+| Protect sensitive media | Work offline as a guest after setup. Optional private history saves a summary and excludes the original, filename and fingerprint. |
+| Explain a result to someone else | Switch between three narration languages, follow the transcript or print a report. No repeat inference is needed. |
+| Recheck the evidence | Match the file’s SHA-256 fingerprint against a JSON export. Follow the links below to inspect model metrics and reproduce the video comparison. |
 
 ## Run the app
 
@@ -57,12 +76,18 @@ git lfs pull
 
 The first launch installs dependencies and opens the [local dashboard](http://127.0.0.1:8787/). Keep the console open. CPU inference is supported. Guest mode requires no Firebase account. Use Git LFS to retrieve the two large speech and language files.
 
-### A short demo for judges
+<details>
+<summary><strong>Walk through a file from upload to exported report</strong></summary>
+
+<p align="center"><img src="app/static/verifai.gif" alt="Official VerifAI camera lens animation from the opening screen" width="280"></p>
+
 
 1. **Choose File** · Select a permitted close-up portrait, short single-face video or clear recording. Check the preview and SHA-256 fingerprint.
 2. **Start Analysis** · Open the model readings. For video, inspect the sampled frames and compare the two signals with their cutoffs.
 3. **Listen to report** · Switch the narration language without rerunning inference. Expand the transcript to follow along.
 4. **Download JSON** or **Print / PDF** · Keep the report with the original file. Compare fingerprints if someone sends another copy.
+
+</details>
 
 [Supported formats and troubleshooting](app/README.md) · [Voice controls and credits](app/VOICE.md) · [Optional account setup](app/FIREBASE.md)
 
@@ -93,6 +118,9 @@ Each row links to its recorded test metrics at the cutoff used by the app. Both 
 
 ## Engineering and reproducibility
 
+<details>
+<summary><strong>Explore the architecture, source code and training notebooks</strong></summary>
+
 | Component | Implementation |
 |---|---|
 | [Interface](app/static/) | Responsive HTML, CSS and JavaScript modules, local language resources and offline narration |
@@ -103,6 +131,8 @@ Each row links to its recorded test metrics at the cutoff used by the app. Both 
 | Training | [Pilot notebooks](VG-input/) · [Data preparation](VG-scale/) · [Full experiments](VG-video/) · [Model export](app/VG_Export.ipynb) |
 
 The team built the task-specific classifiers, sampling and decision logic, validation-based cutoff selection, evaluation pipeline and report experience on top of pretrained encoders. The [technical guide](app/VerifAI-Technical-Guide.md) documents the architecture and API.
+
+</details>
 
 <details>
 <summary><strong>Verify the release and reproduce the decision table</strong></summary>
@@ -130,5 +160,5 @@ VerifAI is a local research prototype for human review. A flag warrants investig
 Only process media you have permission to inspect. Review filenames and hashes before sharing exports. Keep the service on loopback. Public deployment requires a separate security and privacy review. Source datasets, pretrained weights and [voice assets](app/VOICE.md) carry their own terms, including noncommercial restrictions.
 
 <div align="center">
-  <p><strong>VerifAI · PS09</strong> &nbsp; · &nbsp; <a href="app/README.md">Application guide</a> &nbsp; · &nbsp; <a href="app/VerifAI-Technical-Guide.md">Technical reference</a> &nbsp; · &nbsp; <a href="app/Evaluation-Update.md">Evaluation record</a></p>
+  <p><strong>VerifAI · PS09</strong> &nbsp; · &nbsp; <a href="app/README.md">Application guide</a> &nbsp; · &nbsp; <a href="app/VerifAI-Technical-Guide.md">Technical reference</a> &nbsp; · &nbsp; <a href="app/Evaluation-Update.md">Evaluation record</a> &nbsp; · &nbsp; <a href="app/static/verifai.gif">Official animation</a></p>
 </div>

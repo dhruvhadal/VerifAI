@@ -26,6 +26,8 @@ The first launch creates a Python environment and installs the [pinned dependenc
 
 ## Analyse a file
 
+![Three steps in VerifAI. Confirm the file, compare detection signals and share findings.](workflow.svg)
+
 1. **Select the original.** On Dashboard or Analyse Media, choose one file or drag it onto the upload area. Use media you have permission to inspect.
 2. **Confirm the preview.** Check the filename, size and media type. Expand the SHA-256 fingerprint when available. If the file is wrong, use **Replace**.
 3. **Choose what to retain.** Saving is off by default. If signed in, you can opt into a private summary before starting.
@@ -55,11 +57,32 @@ For portraits, prefer an original close-up. For video, use a clear single speake
 | **Below cutoff** | A supported check found insufficient evidence to raise a flag. | Check context, provenance and edits beyond the model's scope. |
 | **Inconclusive** | Evidence was missing, conflicting or outside the validated task. | Review the individual signals and obtain a clearer or earlier copy. |
 
-### When the visual checks disagree
+### Which evidence should I review?
+
+<details>
+<summary><strong>Photo · Check which model ran</strong></summary>
+
+The portrait model compares FFHQ and StyleGAN faces. The small-image model evaluates native 32 × 32 CIFAKE images. Neither benchmark covers every kind of photo edit. Check the original file, its source and any resizing before interpreting the score.
+
+</details>
+
+<details>
+<summary><strong>Video · Investigate conflicting readings</strong></summary>
 
 **Visual** shows the face-swap and face-texture readings separately. A compressed clip may cross the texture cutoff while the face-swap score stays low. VerifAI preserves both readings and withholds a combined flag. Select a sampled frame to seek to it. If the browser cannot play the codec, inspect the available stills. These timestamps identify inspected frames and do not locate a proven edit.
 
 **Audio & Voice** shows the embedded speech reading separately. The speech model was evaluated on standalone recordings. Embedded audio cannot trigger a video flag. When neither visual model flags the clip, the video can still be inconclusive because the audio remains unverified.
+
+**Listen to this explanation** &nbsp; [English](static/voice/en/videoTexture.mp3) · [हिन्दी](static/voice/hi/videoTexture.mp3) · [मराठी](static/voice/mr/videoTexture.mp3)
+
+</details>
+
+<details>
+<summary><strong>Voice note · Find the analysed interval</strong></summary>
+
+Read the start and end times in the speech result. Only the selected window contributes to that score. A low reading in one window cannot rule out changes elsewhere in the recording. Verify a speaker’s identity using a separate trusted contact method.
+
+</details>
 
 ### Listen in English, हिन्दी or मराठी
 
