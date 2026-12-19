@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="332" viewBox="0 0 960 332" role="img" aria-labelledby="title desc">
+  <title id="title">One recording and two face swaps</title>
+  <desc id="desc">Six usable face samples per clip from fedw0/si1084. The original and higher quality swap both received Inconclusive. Both scores crossed their respective thresholds for the lower quality swap, which was flagged.</desc>
+  <rect x="1" y="1" width="958" height="330" rx="19" fill="#111820" stroke="#385956" stroke-width="2"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#eef4f8">
+    <g font-size="15" font-weight="bold" letter-spacing="1.6" fill="#74d9c9">
+      <text x="30" y="37">VERIFAI   /   VIDEO EVALUATION</text>
+      <text x="930" y="37" text-anchor="end" fill="#b7c8d7">6 OF 6 FRAMES USABLE</text>
+    </g>
+    <path d="M30 56H930 M30 108H930 M30 166H930 M30 224H930 M30 282H930" stroke="#334452"/>
+    <g font-weight="bold" font-size="18">
+      <text x="30" y="89">Test clip</text>
+      <text x="252" y="89">EfficientNet</text>
+      <text x="497" y="89">Face texture</text>
+      <text x="760" y="89">App verdict</text>
+    </g>
+    <g transform="translate(0 137)" font-size="18">
+      <text x="30" y="6">Original</text>
+      <g transform="translate(252 0)">
+        <rect y="-6" width="135" height="12" rx="6" fill="#344652"/>
+        <rect y="-6" width="15.63" height="12" rx="6" fill="#68d0bb"/>
+        <path d="M100.06 -12v24" stroke="white" stroke-width="3"/>
+        <text x="150" y="6" font-family="Consolas, monospace">0.116</text>
+      </g>
+      <g transform="translate(497 0)">
+        <rect y="-6" width="135" height="12" rx="6" fill="#344652"/>
+        <rect y="-6" width="79.35" height="12" rx="6" fill="#f2bc63"/>
+        <path d="M67.50 -12v24" stroke="white" stroke-width="3"/>
+        <text x="150" y="6" font-family="Consolas, monospace">0.588</text>
+      </g>
+      <rect x="748" y="-17" width="160" height="34" rx="17" fill="#203548"/>
+      <text x="828" y="6" font-weight="bold" text-anchor="middle" fill="#addbff">Inconclusive</text>
+    </g>
+    <g transform="translate(0 195)" font-size="18">
+      <text x="30" y="6">Higher-quality swap</text>
+      <g transform="translate(252 0)">
+        <rect y="-6" width="135" height="12" rx="6" fill="#344652"/>
+        <rect y="-6" width="77.17" height="12" rx="6" fill="#68d0bb"/>
+        <path d="M100.06 -12v24" stroke="white" stroke-width="3"/>
+        <text x="150" y="6" font-family="Consolas, monospace">0.572</text>
+      </g>
+      <g transform="translate(497 0)">
+        <rect y="-6" width="135" height="12" rx="6" fill="#344652"/>
+        <rect y="-6" width="105.95" height="12" rx="6" fill="#f2bc63"/>
+        <path d="M67.50 -12v24" stroke="white" stroke-width="3"/>
+        <text x="150" y="6" font-family="Consolas, monospace">0.785</text>
+      </g>
+      <rect x="748" y="-17" width="160" height="34" rx="17" fill="#203548"/>
+      <text x="828" y="6" font-weight="bold" text-anchor="middle" fill="#addbff">Inconclusive</text>
+    </g>
+    <g transform="translate(0 253)" font-size="18">
+      <text x="30" y="6">Lower-quality swap</text>
+      <g transform="translate(252 0)">
+        <rect y="-6" width="135" height="12" rx="6" fill="#344652"/>
+        <rect y="-6" width="116.94" height="12" rx="6" fill="#f2bc63"/>
+        <path d="M100.06 -12v24" stroke="white" stroke-width="3"/>
+        <text x="150" y="6" font-family="Consolas, monospace">0.866</text>
+      </g>
+      <g transform="translate(497 0)">
+        <rect y="-6" width="135" height="12" rx="6" fill="#344652"/>
+        <rect y="-6" width="124.86" height="12" rx="6" fill="#f2bc63"/>
+        <path d="M67.50 -12v24" stroke="white" stroke-width="3"/>
+        <text x="150" y="6" font-family="Consolas, monospace">0.925</text>
+      </g>
+      <rect x="748" y="-17" width="160" height="34" rx="17" fill="#403324"/>
+      <text x="828" y="6" font-weight="bold" text-anchor="middle" fill="#ffce80">Flagged</text>
+    </g>
+    <g font-size="16" fill="#c6d4e0">
+      <text x="30" y="313">Scores from 0 to 1</text>
+      <path d="M252 299v18" stroke="white" stroke-width="3"/>
+      <text x="264" y="313">Cutoff</text>
+      <circle cx="406" cy="307" r="6" fill="#68d0bb"/>
+      <text x="421" y="313">Below cutoff</text>
+      <circle cx="605" cy="307" r="6" fill="#f2bc63"/>
+      <text x="620" y="313">At or above cutoff</text>
+    </g>
+  </g>
+</svg>

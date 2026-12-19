@@ -1,56 +1,129 @@
-# VerifAI | Media Forensics
+<div align="center">
+  <img src="static/verifai.gif" alt="VerifAI animated camera lens and wordmark" width="260">
+  <h1>VerifAI · Application guide</h1>
+  <p><strong>Windows setup, media analysis and report interpretation</strong></p>
+  <p><a href="#start-on-windows">Start on Windows</a> · <a href="#media-limits">Media limits</a> · <a href="#read-a-report">Read a report</a> · <a href="#troubleshooting">Troubleshooting</a></p>
+</div>
 
-[Open the local dashboard](http://127.0.0.1:8787/#dashboard) · [Firebase setup and API](FIREBASE.md)
+---
+
+VerifAI runs a browser interface and a Python analysis service on the same computer. After installation, you can check files and listen to reports offline as a guest. Signing in and saving a private summary require internet access.
 
 ## Start on Windows
 
-1. If using the ZIP, extract the whole folder first. Do not run the command file from inside the archive.
-2. Double-click **Start-VerifAI.cmd**. On a fresh computer, have 64-bit Python 3.13 and the Windows Python launcher installed. The first launch creates a local Python environment and downloads dependencies. Allow time for PyTorch. An existing running copy opens directly.
-3. Keep the server console open during the session. If the browser does not open, visit [127.0.0.1:8787](http://127.0.0.1:8787/). Press Ctrl+C in the server console to stop it.
+**Requirements** · 64-bit Python 3.13 with the Windows launcher. For a Git checkout, install Git LFS. The app supports CPU inference and uses CUDA when available.
 
-The included models run locally. No Node, Colab or cloud inference service is needed. The client also serves the fonts, icons and Firebase browser libraries locally. Sign-in, password reset and private cloud summaries require internet access. The application listens on this computer only. Phone-size layouts are supported in responsive views. Access from another physical device requires a separate HTTPS deployment.
+| Starting point | What to do |
+|---|---|
+| Git checkout | From the repository root, run `git lfs pull` and then `.\app\Start-VerifAI.cmd`. |
+| Full project or Windows archive | Extract the entire archive. Open the folder containing `Start-VerifAI.cmd` and double-click it. |
+| Existing installation | Launch the same command file. If the service is already running, it opens the dashboard. |
 
-## Logo and voice feedback
+The first launch creates a Python environment and installs the [pinned dependencies](requirements.txt). Allow time for PyTorch. Keep the console open while using the app. If the browser does not open automatically, visit [127.0.0.1:8787](http://127.0.0.1:8787/). Stop the service with **Ctrl+C** in its console.
 
-On the dashboard, the official logo zooms in and the lens flashes. Replay it under About Technology or enable motion under Settings. On each report, select **Listen to report** to hear an explanation in English, Hindi or Marathi. See [Voice feedback and credits](VOICE.md).
+> [!TIP]
+> Start in **Guest session** for a demonstration. No account, cloud inference service, Node.js installation or Colab runtime is required to analyse a file.
 
-## Analyse your media
+## Analyse a file
 
-1. Select **Choose File**. Inspect the preview and fingerprint. Select **Start Analysis**. Use supported media that you have permission to process. The first speech request loads a large encoder.
-2. Check **Overview**, **Visual**, **Audio & Voice** and **File details** where available. On videos, select a sampled frame to seek to it. If the browser cannot play the codec, use the sampled stills. A timestamp indicates inspection, without any assertion of manipulation at that position.
-3. Choose **Download JSON** or **Print / PDF**. The print preview includes a Print / Save PDF button. Exports may include filenames and hashes. Review them before sharing. Original files and sample thumbnails are excluded.
-4. For an optional cloud summary, sign in from the sidebar or Settings and tick **Save a private summary to my account** before analysis. Review saved summaries under History. Use Delete to remove one. Use Settings to clear session-only results. Signing out also clears local history.
+1. **Select the original.** On Dashboard or Analyse Media, choose one file or drag it onto the upload area. Use media you have permission to inspect.
+2. **Confirm the preview.** Check the filename, size and media type. Expand the SHA-256 fingerprint when available. If the file is wrong, use **Replace**.
+3. **Choose what to retain.** Saving is off by default. If signed in, you can opt into a private summary before starting.
+4. **Start Analysis.** Keep the tab open. The first speech check may take longer while the encoder loads.
+5. **Review the readings.** Check the model name, score, cutoff and coverage. Open **File details** to confirm the fingerprint and report ID.
+6. **Export or clear.** Select **Download JSON** or **Print / PDF**. Use **Settings → Clear session** to remove local history and previews from the tab.
 
-## Limits and interpretation
+## Media limits
 
-- Upload one file up to 64 MiB. Images support JPG, JPEG, PNG and WebP up to 16 MP. A native 32 × 32 image uses CIFAKE. Otherwise the portrait check requires one large frontal face. It was trained for FFHQ versus StyleGAN portraits.
-- Videos support MP4, MOV, AVI and WebM, 6–5,400 frames, up to 90 seconds, 9 MP and 240 fps. Six positions are sampled. At least three usable single-face frames are required. When the texture and EfficientNet models disagree the result is inconclusive.
-- Speech supports WAV, FLAC, MP3 and M4A. It checks a central window of up to four seconds. M4A extraction uses at most the first 90 seconds. The model cannot identify a speaker. Embedded video audio falls outside the standalone speech benchmark and is always inconclusive.
-- **Flagged** calls for review. **Below cutoff** means the check did not flag the sample. **Inconclusive** indicates conflicting or insufficient evidence. "Complete" describes processing. No score proves authenticity, origin, identity or an event. See About Technology for benchmark-specific measurements.
-- A new completed analysis releases the previous preview. Prior readings stay in memory until reload, sign-out or session clearing. Saving to Firebase stores only the media type, time and per-model readings. Account data is handled separately by Firebase Authentication.
+Upload **one file up to 64 MiB**. The file must also decode successfully and meet the limits for its media type.
 
-## Spoken language identification
+| Media | Extensions | What the app checks |
+|---|---|---|
+| Image | JPG, JPEG, PNG, WebP | Single frame up to 16 MP. Native 32 × 32 images use CIFAKE. Other sizes require one large, front-facing face for the portrait check. |
+| Video | MP4, MOV, AVI, WebM | Up to 90 seconds, 9 MP per frame, 240 fps and 6–5,400 frames. Six positions are sampled. At least three must show one usable face each. |
+| Audio | MP3, WAV, FLAC, M4A | Up to four seconds from the center of the available signal. M4A uses the first 90 seconds for window selection. Very short or quiet recordings may be skipped. |
 
-An independent [Whisper Tiny](https://huggingface.co/openai/whisper-tiny) component estimates one language from the first 30 seconds of a readable audio stream. The bundled weights run locally via Transformers. No translation or transcript is produced. The results appear in the local report, JSON and print view. Firebase summaries omit this field. Short, quiet or ambiguous audio can return Uncertain. Music, noise and code-switching such as Hinglish can mislead the estimate. The model card is included under language/whisper-tiny.
+For portraits, prefer an original close-up. For video, use a clear single speaker. For audio, choose a clip with audible speech and little background noise. Resizing an arbitrary photo to 32 × 32 changes the test the app selects.
 
-The language estimate has no influence on deepfake inference, thresholds or model weights. A smoke test used the first five WAVs in each English (US), Hindi and Marathi [FLEURS development archive](https://huggingface.co/datasets/google/fleurs). Correct language labels were returned for 5, 3 and 2 files respectively. The remaining 5 were uncertain. This small check does not estimate general language accuracy or deepfake performance. No test audio is bundled.
+## Read a report
+
+**Complete** describes the processing state. The verdict describes the evidence.
+
+| Verdict | Interpretation | Suggested next step |
+|---|---|---|
+| **Flagged** | A supported check reached its threshold. A video flag requires agreement between both visual models. | Request the original and independently confirm the source before sharing. |
+| **Below cutoff** | A supported check found insufficient evidence to raise a flag. | Check context, provenance and edits beyond the model's scope. |
+| **Inconclusive** | Evidence was missing, conflicting or outside the validated task. | Review the individual signals and obtain a clearer or earlier copy. |
+
+### When the visual checks disagree
+
+**Visual** shows the face-swap and face-texture readings separately. A compressed clip may cross the texture cutoff while the face-swap score stays low. VerifAI preserves both readings and withholds a combined flag. Select a sampled frame to seek to it. If the browser cannot play the codec, inspect the available stills. These timestamps identify inspected frames and do not locate a proven edit.
+
+**Audio & Voice** shows the embedded speech reading separately. The speech model was evaluated on standalone recordings. Embedded audio cannot trigger a video flag. When neither visual model flags the clip, the video can still be inconclusive because the audio remains unverified.
+
+### Listen in English, हिन्दी or मराठी
+
+Select **Listen to report** beneath the filename. Use the player's language menu to change narration without changing the interface. Pause, seek or open **Read transcript**. The app selects one of 15 explanations per language based on the report. The 45 recordings are stored locally. No uploaded media or filename is sent to a narration service.
+
+The transcript reproduces the **report explanation**. Whisper Tiny independently estimates one spoken language from up to the first 30 seconds of media audio. It does not transcribe or translate the uploaded conversation. Mixed speech, noise and short clips can make the estimate uncertain.
+
+> [!WARNING]
+> The interface language, spoken-language estimate and spoof detector serve different purposes. In a small external check, the detector flagged six of six genuine Hindi recordings and six of six genuine Marathi recordings. Verify a suspicious voice message through a trusted independent channel. See [external evaluation](Evaluation-Update.md).
+
+Use **About Technology → Replay intro** to replay the official logo animation. **Settings → Logo animation** controls the opening zoom and lens effect. The default follows the device's reduced-motion preference. See [voice controls and model credits](VOICE.md).
+
+## Privacy and retention
+
+| Location | Stored information | How to remove it |
+|---|---|---|
+| Local Python service | Temporary copies of uploaded media and extracted audio | Normal request cleanup removes temporary files after processing. |
+| Current tab | Previews, filenames, readings and fingerprints | A new completed analysis releases the previous preview. Refresh, sign out or clear the session to remove local results. |
+| Browser preferences | Interface language and logo motion preference | Update Settings or clear site data. |
+| Optional Firestore history | Media type, creation time, model names, statuses, scores and cutoffs | Open a saved summary and choose **Delete**. Clearing the tab leaves cloud summaries intact. |
+| Downloaded JSON or PDF | Report details that may include filenames, scores and fingerprints | Manage the exported files on your device. |
+
+The app excludes media, previews, filenames, hashes and language estimates from saved Firestore summaries. Account information is handled separately by Firebase Authentication. Keep the original file and an exported report if another reviewer must compare fingerprints. A matching hash establishes that the bytes match.
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Dashboard does not open | Keep the launcher console open. Check `py -3.13 --version` and visit the [local status endpoint](http://127.0.0.1:8787/api/status). |
+| Speech or language model fails after cloning | Run `git lfs pull` and `git lfs fsck` at the repository root. Run the release verifier below. |
+| Sign-in is unavailable | Use guest mode or configure the local Firebase web settings using the [Firebase guide](FIREBASE.md). Keep local configuration and credentials out of Git. |
+| Another analysis is running | The local service processes one analysis at a time. Wait for it to finish. |
+| A report link expires after refresh | Local results live in tab memory. Reanalyse the original or open the saved summary if you opted in. |
+| No voice playback | Check device audio and the player language. Use **Read transcript** and confirm `static/voice/` was extracted. |
+| Video is repeatedly inconclusive | Check face coverage, model disagreement and audio scope. Repeated analysis cannot recover details lost during compression. |
 
 ## Developer verification
 
-From this folder with the environment installed, run the offline tests and the optional live integration test. The live test requires the running server. It uses two temporary Firebase accounts and generated test images, then deletes the test records and accounts.
+From the folder containing this README, after first launch, run the offline checks.
 
 ```powershell
+.\.venv\Scripts\python.exe verify_release.py
 .\.venv\Scripts\python.exe -m unittest -v test_firebase_backend
+```
+
+The release check verifies model integrity, the application shell, the status endpoint and a generated image request. Developers with a current Node.js runtime can run `node test_narration.mjs` to check narration selection and audio assets.
+
+<details>
+<summary><strong>Optional live Firebase integration test</strong></summary>
+
+Use only an authorized test project with a running server. The script creates two temporary accounts, performs real database operations with generated test images, and attempts to delete the test records and accounts.
+
+```powershell
 .\.venv\Scripts\python.exe smoke_firebase.py --live
 ```
 
-The development workspace also has private fixture tests, training files and evaluation reports outside this release. Training archives and virtual environments are excluded from the ZIP. Keep model weights and training materials private and check dataset and event conditions before redistribution or competition submission.
+</details>
 
-## Source and assets
+## Implementation and credits
 
-The UI uses the 13 team-provided Stitch screens and the supplied VerifAI GIF. HTML, CSS and browser modules live under `static/`. The animated emblem is shown in the sidebar, with the full GIF in About Technology. A static frame is used when reduced motion is requested.
+- [Technical guide](VerifAI-Technical-Guide.md) · Architecture, model training, API contracts and benchmark metrics.
+- [Evaluation update](Evaluation-Update.md) · Sampling, compression and multilingual checks.
+- [Firebase guide](FIREBASE.md) · Optional web configuration, authentication and private history.
+- [Voice and branding](VOICE.md) · Narration scripts, synthetic speech attribution and usage terms.
+- The interface uses the team's Stitch designs and official VerifAI GIF, [IBM Plex](https://github.com/IBM/plex), [Lucide](https://lucide.dev/) icons and the [Firebase Web SDK](https://firebase.google.com/docs/web/alt-setup). See [bundled notices](static/vendor/) and the [Whisper model card](language/whisper-tiny/README.md).
 
-- [IBM Plex Sans and Mono](https://github.com/IBM/plex) via Fontsource, under the SIL Open Font License.
-- [Lucide](https://lucide.dev/) icons from lucide-static 1.94.0. The SVG sprite includes the icons used by this project.
-- [Firebase Web SDK](https://firebase.google.com/docs/web/alt-setup) 13.5.1. The app and Auth modules are served locally with the Auth import redirected to the local app module. License notices are in `static/vendor/`.
-- Local model files include EfficientNet-B0 and Wav2Vec2 base encoders plus the project’s trained heads and texture model. The project remains a research prototype.
+This release is designed for local research and human review. The service binds to this computer. Public hosting and use from other devices require a separate deployment and security review.
