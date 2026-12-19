@@ -2,6 +2,7 @@ import {esc,btn,title,navItems,side,top,connection,dashboard,dropzone,archive,ta
 import {report,printView,stage,exportData} from './report.js'
 import {settings,about,help,mediaLimits} from './pages.js'
 import './i18n.js'
+import {mountVoice,releaseVoice,toggleVoice} from './narration.js'
 import * as auth from './auth.js'
 
 const $ = q => document.querySelector(q)
@@ -9,13 +10,49 @@ const main=$('main'), modal=$('#modal'), picker=$('#picker')
 let page, key, selected, status, user, pending, busy=false, save=false, issue='', timer, tab='overview'
 let recent=[], cloud=[], cursor, loading=false, epoch=0, listError='', initialized=false
 let current, reportOrigin='dashboard'
-// A still rendering of the supplied GIF retains the brand for reduced-motion users.
+// The original logo has 30 frames, 100 ms each. Its flare peaks at frame 30.
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function allowMotion(){
+  try{
+    const setting=localStorage.getItem('verifai.logoMotion')
+    if(setting==='on'||setting==='off')return setting==='on'
+  }catch{}
+  return !reduced.matches
+}
+const splash=$('#splash')
+let introTimer,removeTimer
+function dismissIntro(){
+  if(splash.hidden||splash.classList.contains('done'))return
+  clearTimeout(introTimer)
+  splash.classList.add('done')
+  removeTimer=setTimeout(()=>{splash.hidden=true},allowMotion()?460:0)
+}
+function intro(){
+  clearTimeout(removeTimer)
+  clearTimeout(introTimer)
+  splash.hidden=false
+  splash.classList.remove('done')
+  introTimer=setTimeout(dismissIntro,allowMotion()?3000:850)
+}
 function motionPreference(){
-  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const enabled=allowMotion()
+  document.documentElement.dataset.logo=enabled?'on':'off'
+  const toggle=$('#logoMotion')
+  if(toggle)toggle.checked=enabled
+  if(enabled){
+    for(const canvas of document.querySelectorAll('canvas[data-brand]')){
+      const image=new Image()
+      image.src='/static/verifai.gif'
+      image.alt=canvas.getAttribute('aria-label')||''
+      canvas.replaceWith(image)
+    }
+    return
+  }
   for(const image of document.querySelectorAll('.lens img,.identity img,.metal img')){
     const draw=()=>{
-      if(!image.isConnected||!image.naturalWidth)return
+      if(!image.isConnected||!image.naturalWidth||allowMotion())return
       const canvas=document.createElement('canvas')
+      canvas.dataset.brand=''
       canvas.width=image.naturalWidth
       canvas.height=image.naturalHeight
       canvas.getContext('2d').drawImage(image,0,0)
@@ -26,6 +63,14 @@ function motionPreference(){
     else image.addEventListener('load',draw,{once:true})
   }
 }
+reduced.addEventListener('change',motionPreference)
+splash.addEventListener('click',dismissIntro)
+document.addEventListener('keydown',ev=>{
+  if(splash.hidden||splash.classList.contains('done'))return
+  if(['Escape','Enter',' '].includes(ev.key))ev.preventDefault()
+  dismissIntro()
+})
+window.addEventListener('hashchange',dismissIntro)
 const destinations=new Set([...Object.keys(navItems),'saved','pipeline','health','report','print'])
 function route(){
   const [path,id,...extra]=(location.hash.slice(1)||'dashboard').split('/')
@@ -123,6 +168,7 @@ function refreshRows(){
   $('#more').innerHTML=!saved?'':loading?'<p role="status">Loading saved summaries…</p>':listError?`<p class="error">${esc(listError)}</p>${btn('reload-history','Retry','refresh-cw')}`:cursor?btn('more','Load more','chevron-down'):''
 }
 function render(){
+  releaseVoice()
   menu(false)
   const old=page,previousKey=key
   page=route();key=location.hash.split('/')[1]
@@ -160,7 +206,8 @@ function render(){
     $('#verdict').value=history.state.filter
     refreshRows()
   }
-  if(page==='about')motionPreference()
+  if(page==='about'||page==='settings')motionPreference()
+  if(page==='report')mountVoice()
 }
 function missing(){
   main.innerHTML=empty('Report unavailable','Local reports expire when you reload. Sign in to access saved summaries.')+'<a class="primary" href="#history">Go to History</a>'
@@ -285,6 +332,8 @@ function download(){
   setTimeout(()=>URL.revokeObjectURL(link.href),3000)
 }
 const actions={
+  narrate:toggleVoice,
+  replay:intro,
   filter:b=>{
     history.pushState({filter:b.dataset.filter},'','#history')
     render()
@@ -348,6 +397,10 @@ document.addEventListener('click',async ev=>{
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('nav'))menu(false)})
 document.addEventListener('input',ev=>{if(['find','kind','verdict'].includes(ev.target.id))refreshRows()})
 document.addEventListener('change',ev=>{
+  if(ev.target.id==='logoMotion'){
+    try{localStorage.setItem('verifai.logoMotion',ev.target.checked?'on':'off')}catch{}
+    motionPreference()
+  }
   if(ev.target===picker)select(picker.files[0])
   if(ev.target.id==='saveChoice')save=ev.target.checked
 })
@@ -377,9 +430,8 @@ window.addEventListener('online',()=>health())
 window.addEventListener('focus',()=>{if(!busy)health()})
 setInterval(()=>{if(!busy&&!document.hidden&&page!=='health')health()},30000)
 window.addEventListener('resize',()=>{if(window.innerWidth>860)menu(false)})
-render();health();startAuth()
-const splash=$('#splash')
-setTimeout(()=>{
-  splash.classList.add('done')
-  setTimeout(()=>splash.remove(),420)
-},matchMedia('(prefers-reduced-motion: reduce)').matches?0:1350)
+render()
+if(page==='dashboard')intro()
+else splash.hidden=true
+health()
+startAuth()

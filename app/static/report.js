@@ -1,3 +1,4 @@
+import {voicePanel} from './narration.js'
 import {esc,icon,btn,badge,displayName,models,typeName,verdict,sizeText,dateText} from './views.js'
 
 export function media(r) {
@@ -91,7 +92,7 @@ export function report(r,tab,back){
   const rows=r.results.filter(a=>tab==='audio'?a.model==='speech':tab==='visual'?a.model!=='speech':true)
   return `<a class="back" href="#${back}">${icon('arrow-left',16)} Back to ${back==='dashboard'?'Dashboard':'History'}</a>
     <section class="panel summary"><div class="row between wrap"><div class="row wrap">${badge(v)}<h1 ${r.name?'translate="no"':''}>${esc(displayName(r))}</h1></div><small>${icon('circle-check',15)} Complete</small></div><p>${explain(r)}</p>
-    <small class="saveNote">${saveNote(r)} · ${dateText(r.createdAt)}</small>${languageNote(r)}${evidence(r)}</section>
+    ${voicePanel(r)}<small class="saveNote">${saveNote(r)} · ${dateText(r.createdAt)}</small>${languageNote(r)}${evidence(r)}</section>
     <div class="actions tools">${btn('json','Download JSON','download')}<a class="secondary" href="#print/${r.id}">${icon('printer')} Print / PDF</a><a class="secondary" href="#help">${icon('shield-check')} Get Cyber Help</a>${r.cloud?btn('remove','Delete','trash-2','danger'):''}</div>
     <div class="split inspection">
       <div class="panel"><h2>${r.cloud?'Saved summary':'Media Inspection'}</h2>

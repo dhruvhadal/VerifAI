@@ -15,10 +15,10 @@ Start with Start-VerifAI.cmd as described in README.md. Open http://127.0.0.1:87
 
 - static/upgrade.css adds CSS perspective, a light sweep, depth, responsive spacing and reduced-motion rules.
 - static/i18n.js applies translated text and accessible labels to existing and newly inserted elements. It keeps original text in a WeakMap so switching languages preserves input and player state. English source messages are the keys and the fallback. Dates use the browser's locale formatting. The preference stays in localStorage under verifai.locale.
-- static/locales/hi.js and static/locales/mr.js each contain 354 messages. Add matching keys to both for new copy. Register dynamic templates in i18n.js and test both translations.
+- static/locales/hi.js and static/locales/mr.js each contain 364 messages. Add matching keys to both for new copy. Register dynamic templates in i18n.js and test both translations.
 - UI-UPDATE.md records the release.
 
-No new dependencies. The existing GIF is shared by the header and splash. The entrance uses CSS transforms and lighting. The overlay starts fading after 1.35 seconds and has a separate CSS fallback after 3 seconds. Internal navigation skips it. Reduced motion uses still branding and bypasses the splash.
+No new dependencies. The existing GIF is shared by the header and splash. The entrance uses CSS transforms and lighting. The overlay starts fading after 3 seconds and has a separate CSS fallback after 4.1 seconds. Internal navigation skips it. Reduced motion uses still branding and a brief static intro by default.
 
 ## Navigation
 

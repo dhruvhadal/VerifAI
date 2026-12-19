@@ -352,5 +352,15 @@ export default {
   "One visual model crossed its cutoff. The other did not. Compression can change texture readings. Check the original recording before drawing conclusions.": "एका दृश्य मॉडेलने मर्यादा गाठली, दुसऱ्याने नाही. संक्षेपामुळे पोत बदलू शकतो. निष्कर्ष काढण्यापूर्वी मूळ ध्वनिचित्रफीत तपासा.",
   "These are visual signals only. Embedded audio cannot confirm or rule out manipulation.": "हे केवळ दृश्य संकेत आहेत. व्हिडिओच्या आवाजावरून फेरफार झाला किंवा नाही हे ठरवता येत नाही.",
   "Speech reliability warning": "आवाज तपासणीची मर्यादा",
-  "Genuine Hindi and Marathi recordings triggered false alarms in a small test. Confirm with the speaker through a trusted channel.": "एका छोट्या चाचणीत खऱ्या हिंदी व मराठी ध्वनिमुद्रणांवरही चुकीचा इशारा मिळाला. विश्वसनीय माध्यमातून वक्त्याशी खात्री करा."
+  "Genuine Hindi and Marathi recordings triggered false alarms in a small test. Confirm with the speaker through a trusted channel.": "एका छोट्या चाचणीत खऱ्या हिंदी व मराठी ध्वनिमुद्रणांवरही चुकीचा इशारा मिळाला. विश्वसनीय माध्यमातून वक्त्याशी खात्री करा.",
+  "Listen to report": "अहवाल ऐका",
+  "Pause": "थांबवा",
+  "Read transcript": "लेखी सारांश वाचा",
+  "Narration position": "निवेदनातील वेळ",
+  "Narration language": "निवेदनाची भाषा",
+  "Audio unavailable. Read the transcript below.": "आवाज उपलब्ध नाही. खालील सारांश वाचा.",
+  "Skip intro": "पुढे जा",
+  "Replay intro": "परिचय पुन्हा पहा",
+  "Logo animation": "लोगोचे अ‍ॅनिमेशन",
+  "Animate the lens and opening zoom": "लेन्सची चमक आणि सुरुवातीचा झूम दाखवा"
 }

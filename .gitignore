@@ -12,6 +12,7 @@ __pycache__/
 *.wav
 *.flac
 *.mp3
+!app/static/voice/*/*.mp3
 firebase.web.local.json
 *service-account*.json
 *firebase-adminsdk*.json

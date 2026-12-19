@@ -18,7 +18,7 @@ export function about(route){
       ['film','Video inspection','Six positions are sampled. At least three frames must contain a single usable face. EfficientNet and texture checks must agree, or the result is inconclusive.'],
       ['audio-lines','Speech analysis','Wav2Vec2 processes up to four central seconds of speech. Short or quiet signals can be skipped. Audio extracted from video is outside the validated benchmark.'],
       ['globe','Spoken language','Whisper Tiny estimates one language from up to 30 seconds locally. This is separate from deepfake detection. Mixed languages, music and noise can mislead it.']
-    ])}</div><div class="panel identity"><img src="/static/verifai.gif" alt="VerifAI"><h2>Understanding uncertainty</h2><p>A low reading cannot confirm an event. A flag is a reason to inspect the original, not an accusation.</p></div></div>
+    ])}</div><div class="panel identity"><div class="aboutLogo"><img src="/static/verifai.gif" alt="VerifAI"></div>${btn('replay','Replay intro','play','link replayIntro')}<h2>Understanding uncertainty</h2><p>A low reading cannot confirm an event. A flag is a reason to inspect the original, not an accusation.</p></div></div>
     <details class="panel"><summary>Model benchmarks and limitations</summary><p>Locked-cutoff test accuracy on each model’s own benchmark</p>
       <dl><dt>FFHQ vs StyleGAN portraits</dt><dd>76.37%</dd><dt>CIFAKE</dt><dd>92.49%</dd><dt>ASVspoof 2019 LA · scored files</dt><dd>94.60%</dd><dt>Matched video · EfficientNet</dt><dd>59.44%</dd><dt>Matched video · texture</dt><dd>95.56%</dd></dl>
       <p>The image models scored around 49% when their datasets were swapped. Video testing used only 180 held-out clips. Texture accuracy dropped to 82.22% after H.264 recompression. These tests do not establish overall app accuracy.</p></details>`}`
@@ -35,6 +35,7 @@ export function settings(page,s,user,busy){
     <section class="panel"><h2>${icon('user-round')} Account</h2><p>${user?esc(user.email):'You’re using a guest session. Sign in to save private summaries across devices.'}</p>
     <div class="actions">${user?btn('logout','Sign out','log-out','secondary',busy?'disabled':''):btn('signin','Sign in','log-in','primary')+btn('register','Create account')}</div></section>
     <section class="panel"><h2>${icon('shield-check')} Privacy and history</h2><p>Files are analysed on this computer. Saving is off by default for every scan. If you choose to save, only media type, time and model readings go to Firestore.</p><a href="#saved" class="link">Saved summaries ${icon('arrow-right',16)}</a></section>
+    <section class="panel"><h2>${icon('activity')} Logo animation</h2><label class="save"><input type="checkbox" id="logoMotion"> Animate the lens and opening zoom</label></section>
     <section class="panel"><h2>${icon('trash-2')} Session cleanup</h2><p>Clear local previews and results. Saved summaries and downloaded reports will remain.</p>${btn('clear','Clear session','','danger',busy?'disabled':'')}</section>`}</div>`
 }
 export function help(){

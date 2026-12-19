@@ -10,6 +10,10 @@
 
 The included models run locally. No Node, Colab or cloud inference service is needed. The client also serves the fonts, icons and Firebase browser libraries locally. Sign-in, password reset and private cloud summaries require internet access. The application listens on this computer only. Phone-size layouts are supported in responsive views. Access from another physical device requires a separate HTTPS deployment.
 
+## Logo and voice feedback
+
+On the dashboard, the official logo zooms in and the lens flashes. Replay it under About Technology or enable motion under Settings. On each report, select **Listen to report** to hear an explanation in English, Hindi or Marathi. See [Voice feedback and credits](VOICE.md).
+
 ## Analyse your media
 
 1. Select **Choose File**. Inspect the preview and fingerprint. Select **Start Analysis**. Use supported media that you have permission to process. The first speech request loads a large encoder.

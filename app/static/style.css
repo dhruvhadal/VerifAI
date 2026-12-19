@@ -319,7 +319,7 @@ dialog{padding:21px}
 }
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation:none!important;transition:none!important}
-.lens img,.identity img{visibility:hidden}
+html:not([data-logo="on"]) :is(.lens,.identity) img{visibility:hidden}
 }
 @media print{
 :root{color-scheme:light;--bg:white;--text:#121c28;--panel:white;--muted:#263643;--dim:#526675;--edge:#ccc}

@@ -142,7 +142,7 @@ FastAPI / Uvicorn on 127.0.0.1:8787
 </tbody>
 </table>
 <h2 id="3-web-interface-and-user-journey">3. Web interface and user journey</h2>
-<p>The implementation uses native JavaScript modules and hash navigation. The team's 13 Stitch screen designs became shared views, tabs and error states. The supplied GIF uses CSS perspective and a light sweep. The startup overlay fades after about 1.35 seconds, with a CSS fallback after three seconds. Reduced motion bypasses the splash and uses still branding.</p>
+<p>The implementation uses native JavaScript modules and hash navigation. The team's 13 Stitch screen designs became shared views, tabs and error states. The supplied GIF uses CSS perspective and a light sweep. The startup overlay fades after about 3 seconds, with a CSS fallback after three seconds. Reduced motion bypasses the splash and uses still branding.</p>
 <table>
 <thead>
 <tr>
@@ -186,7 +186,7 @@ FastAPI / Uvicorn on 127.0.0.1:8787
 </tbody>
 </table>
 <p>Unknown hashes show a recovery page. Unsaved reports depend on active tab memory. Refreshing a local report can therefore show an unavailable message. Saved IDs can be resolved after authentication. The built-in demonstration upload has been removed.</p>
-<p><strong>Localization.</strong> The selector updates text, accessible labels, form placeholders and dates. A MutationObserver handles newly inserted views. Original text is retained in a WeakMap to allow reversible switching without replacing the file or player. The preference key is <code>verifai.locale</code>. The current Hindi and Marathi catalogs have 354 entries each. English is the fallback. Machine-readable JSON retains stable field names. Language choice never selects an inference model.</p>
+<p><strong>Localization.</strong> The selector updates text, accessible labels, form placeholders and dates. A MutationObserver handles newly inserted views. Original text is retained in a WeakMap to allow reversible switching without replacing the file or player. The preference key is <code>verifai.locale</code>. The current Hindi and Marathi catalogs have 364 entries each. English is the fallback. Machine-readable JSON retains stable field names. Language choice never selects an inference model.</p>
 <h2 id="4-media-processing-and-model-design">4. Media processing and model design</h2>
 <h3 id="41-images">4.1 Images</h3>
 <p>Single-frame JPG/JPEG, PNG or WebP, up to 16 million pixels. Native 32 × 32 images select CIFAKE. Other sizes enter the portrait path. Resizing an arbitrary photo to force the CIFAKE route would invalidate its interpretation.</p>

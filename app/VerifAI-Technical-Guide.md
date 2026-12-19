@@ -64,7 +64,7 @@ FastAPI / Uvicorn on 127.0.0.1:8787
 
 ## 3. Web interface and user journey
 
-The implementation uses native JavaScript modules and hash navigation. The team's 13 Stitch screen designs became shared views, tabs and error states. The supplied GIF uses CSS perspective and a light sweep. The startup overlay fades after about 1.35 seconds, with a CSS fallback after three seconds. Reduced motion bypasses the splash and uses still branding.
+The implementation uses native JavaScript modules and hash navigation. The team's 13 Stitch screen designs became shared views, tabs and error states. The supplied GIF uses CSS perspective and a light sweep. The startup overlay fades after about 3 seconds, with a CSS fallback after three seconds. Reduced motion bypasses the splash and uses still branding.
 
 | Route | What the user can do |
 |---|---|
@@ -79,7 +79,7 @@ The implementation uses native JavaScript modules and hash navigation. The team'
 
 Unknown hashes show a recovery page. Unsaved reports depend on active tab memory. Refreshing a local report can therefore show an unavailable message. Saved IDs can be resolved after authentication. The built-in demonstration upload has been removed.
 
-**Localization.** The selector updates text, accessible labels, form placeholders and dates. A MutationObserver handles newly inserted views. Original text is retained in a WeakMap to allow reversible switching without replacing the file or player. The preference key is `verifai.locale`. The current Hindi and Marathi catalogs have 354 entries each. English is the fallback. Machine-readable JSON retains stable field names. Language choice never selects an inference model.
+**Localization.** The selector updates text, accessible labels, form placeholders and dates. A MutationObserver handles newly inserted views. Original text is retained in a WeakMap to allow reversible switching without replacing the file or player. The preference key is `verifai.locale`. The current Hindi and Marathi catalogs have 364 entries each. English is the fallback. Machine-readable JSON retains stable field names. Language choice never selects an inference model.
 
 ## 4. Media processing and model design
 
